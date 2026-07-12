@@ -47,14 +47,18 @@
       <div class="hero-background-glow"></div>
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-tag" data-ab-alt="Your Shield Against Resume Noise" onclick="this.innerHTML = this.innerHTML.includes('Solving') ? '<span class=\'hero-tag-dot\'></span>Your Shield Against Resume Noise' : '<span class=\'hero-tag-dot\'></span>Solving the AI Resume Trust Gap'" style="cursor: pointer; user-select: none;">
+          <div class="hero-tag" data-ab-alt="Your Shield Against Resume Noise"
+            onclick="this.innerHTML = this.innerHTML.includes('Solving') ? '<span class=\'hero-tag-dot\'></span>Your Shield Against Resume Noise' : '<span class=\'hero-tag-dot\'></span>Solving the AI Resume Trust Gap'"
+            style="cursor: pointer; user-select: none;">
             <span class="hero-tag-dot"></span>
             Solving the AI Resume Trust Gap
           </div>
           <h1 class="hero-title">Where Real Talent <br>Meets <span class="gradient-text">Verified Opportunity</span>
           </h1>
           <p class="hero-subtitle">
-            Every resume lists the same skills — Python, ML, Data Science. AmbitionBridge verifies which claims are real, so recruiters see genuine capability instead of noise, and colleges back their placement outcomes with evidence.
+            Every resume lists the same skills — Python, ML, Data Science. AmbitionBridge verifies which claims are
+            real, so recruiters see genuine capability instead of noise, and colleges back their placement outcomes with
+            evidence.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary" onclick="app.openAuthModal('student')">Get Verified (Student)</button>
@@ -94,9 +98,15 @@
               </div>
 
               <div style="border-top: 1px solid var(--border-color); padding-top: 12px; text-align: center;">
-                <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Python & Data Science</div>
-                <div style="font-size: 32px; font-weight: 900; color: var(--accent-cyan); line-height: 1; margin-bottom: 6px;" id="hero-comb-score">8.4<span style="font-size: 14px; font-weight: 600; color: var(--text-muted);"> / 10</span></div>
-                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.05em;">Combined Skill Score</div>
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Python
+                  & Data Science</div>
+                <div
+                  style="font-size: 32px; font-weight: 900; color: var(--accent-cyan); line-height: 1; margin-bottom: 6px;"
+                  id="hero-comb-score">8.4<span style="font-size: 14px; font-weight: 600; color: var(--text-muted);"> /
+                    10</span></div>
+                <div
+                  style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.05em;">
+                  Combined Skill Score</div>
                 <div
                   style="width: 100%; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; margin-bottom: 16px;">
                   <div style="width: 84%; height: 100%; background: var(--accent-gradient);"></div>
@@ -110,7 +120,8 @@
                 </div>
                 <div class="score-badge" style="flex: 1; text-align: center;">
                   <div class="score-badge-val" style="font-size: 15px;">8.8</div>
-                  <div class="score-badge-label" style="font-size: 10px; color: var(--text-muted);">Calibrated Test (T2)</div>
+                  <div class="score-badge-label" style="font-size: 10px; color: var(--text-muted);">Calibrated Test (T2)
+                  </div>
                 </div>
               </div>
             </div>
@@ -221,7 +232,9 @@
             <div class="timeline-content">
               <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap;">
                 <h3 style="margin-bottom: 0;">Stage 2: Process-Based Calibrated Test</h3>
-                <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 10px; padding: 2px 8px; border-radius: 4px;">TBD — test design in progress</span>
+                <span class="badge"
+                  style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 10px; padding: 2px 8px; border-radius: 4px;">TBD
+                  — test design in progress</span>
               </div>
               <p>A structured assessment calibrated to the evidence level. Rather than testing output memory, it
                 evaluates critical reasoning: planning architecture, intermediate checkpoints, coding debugging, and
@@ -248,23 +261,34 @@
         <div class="grid grid-2" style="align-items: center;">
           <div>
             <h2 class="section-title">Try the AI Evidence Scanner</h2>
-            <p style="color: var(--text-secondary); margin-bottom: 24px;">
-              See how our system scans raw candidate links to check complexity and authenticity. Paste a mock repository
-              below to run a live diagnostic.
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+              See how our system scans raw candidate links to check complexity and authenticity across branches. Choose
+              a domain to run a live diagnostic.
             </p>
 
+            <!-- Domain selection tabs -->
+            <div
+              style="display: flex; gap: 8px; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 8px; width: fit-content; border: 1px solid var(--border-color);">
+              <button class="btn btn-primary" id="demo-tab-cse" onclick="app.switchDemoDomain('cse')"
+                style="padding: 6px 14px; font-size: 12px; border-radius: 6px; transition: all 0.2s;">CSE / IT (Git
+                Code)</button>
+              <button class="btn btn-outline" id="demo-tab-civil" onclick="app.switchDemoDomain('civil')"
+                style="padding: 6px 14px; font-size: 12px; border-radius: 6px; border-color: transparent; transition: all 0.2s;">Civil
+                (CAD / Structural)</button>
+            </div>
+
             <div class="form-group">
-              <label class="form-label">Mock GitHub Repository URL</label>
+              <label class="form-label" id="demo-input-label">Mock GitHub Repository URL</label>
               <input type="text" class="form-control" id="demo-repo-input"
                 value="github.com/vnit-student/python-churn-model">
             </div>
 
-            <button class="btn btn-primary" onclick="app.runDemoScanner()">Scan Repository</button>
+            <button class="btn btn-primary" id="demo-scan-btn" onclick="app.runDemoScanner()">Scan Repository</button>
           </div>
 
           <div class="scanner-container" id="demo-scanner-output">
             <div class="scanner-line" style="display: none;" id="demo-scanner-line"></div>
-            <p class="scanner-text">> Ready. Enter repository URL and click Scan...</p>
+            <p class="scanner-text" id="demo-scanner-ready-msg">> Ready. Enter repository URL and click Scan...</p>
           </div>
         </div>
       </div>
@@ -297,7 +321,10 @@
                 oninput="app.adjustWeights(this.value)">
               <span style="font-size: 11px; color: var(--text-muted);">100% Test</span>
             </div>
-            <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px; font-style: italic; line-height: 1.4;">Default starting weight: 50/50, adjusted per-branch using real recruiter feedback and placement outcomes over time.</p>
+            <p
+              style="font-size: 11px; color: var(--text-muted); margin-top: 8px; font-style: italic; line-height: 1.4;">
+              Default starting weight: 50/50, adjusted per-branch using real recruiter feedback and placement outcomes
+              over time.</p>
           </div>
 
           <div>
@@ -322,12 +349,16 @@
     <div class="container" id="student-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
       <div style="text-align: center; margin-bottom: 32px;">
         <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Student Verification Hub</h2>
-        <p style="color: var(--text-secondary); font-size: 14px;">Log in as one of our pre-configured campus profiles or register a new one to test the verification pipeline.</p>
+        <p style="color: var(--text-secondary); font-size: 14px;">Log in as one of our pre-configured campus profiles or
+          register a new one to test the verification pipeline.</p>
       </div>
 
-      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
-        <button class="btn btn-primary" id="btn-login-tab" onclick="app.toggleAuthForm('login')" style="flex: 1;">Login</button>
-        <button class="btn btn-outline" id="btn-signup-tab" onclick="app.toggleAuthForm('signup')" style="flex: 1;">Create New ID</button>
+      <div
+        style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-login-tab" onclick="app.toggleAuthForm('login')"
+          style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-signup-tab" onclick="app.toggleAuthForm('signup')"
+          style="flex: 1;">Create New ID</button>
       </div>
 
       <!-- Login Section -->
@@ -335,14 +366,18 @@
         <div class="card" style="padding: 24px;">
           <div class="form-group" style="margin-bottom: 20px;">
             <label class="form-label" style="font-weight: 700;">Select Demo Account</label>
-            <select class="form-control" id="login-student-select" style="width: 100%;" onchange="app.onLoginSelectChange()">
+            <select class="form-control" id="login-student-select" style="width: 100%;"
+              onchange="app.onLoginSelectChange()">
               <!-- Dynamically populated -->
             </select>
           </div>
-          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
-            or log in using ID: <span id="login-selected-details" style="color: var(--accent-cyan); font-weight: 600;">2023CSE052</span>
+          <div
+            style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using ID: <span id="login-selected-details"
+              style="color: var(--accent-cyan); font-weight: 600;">2023CSE052</span>
           </div>
-          <button class="btn btn-primary" onclick="app.loginStudent()" style="width: 100%;">Sign In & Access Dashboard</button>
+          <button class="btn btn-primary" onclick="app.loginStudent()" style="width: 100%;">Sign In & Access
+            Dashboard</button>
         </div>
       </div>
 
@@ -373,14 +408,16 @@
             </div>
             <div class="form-group">
               <label class="form-label">CGPA</label>
-              <input type="number" step="0.01" min="4" max="10" class="form-control" id="signup-student-cgpa" value="8.00">
+              <input type="number" step="0.01" min="4" max="10" class="form-control" id="signup-student-cgpa"
+                value="8.00">
             </div>
             <div class="form-group">
               <label class="form-label">College</label>
               <input type="text" class="form-control" id="signup-student-college" value="VNIT Nagpur" readonly>
             </div>
           </div>
-          <button class="btn btn-primary" onclick="app.signupStudent()" style="width: 100%;">Create Dummy ID & Log In</button>
+          <button class="btn btn-primary" onclick="app.signupStudent()" style="width: 100%;">Create Dummy ID & Log
+            In</button>
         </div>
       </div>
     </div>
@@ -400,7 +437,9 @@
           <li class="sidebar-item active" onclick="app.showStudentTab('verify')"><button>Verify Skills</button></li>
           <li class="sidebar-item" onclick="app.showStudentTab('scorecard')"><button>My Scorecard</button></li>
           <li class="sidebar-item" onclick="app.showStudentTab('profile')"><button>Student Profile</button></li>
-          <li class="sidebar-item" onclick="app.logoutStudent()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+          <li class="sidebar-item" onclick="app.logoutStudent()"
+            style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button
+              style="color: #ef4444 !important;">Logout</button></li>
         </ul>
       </aside>
 
@@ -431,197 +470,286 @@
               </div>
 
               <!-- Inline Confirmation Box -->
-              <div id="search-confirm-box" style="display: none; margin-top: 12px; padding: 16px; border: 1px solid var(--accent-cyan); border-radius: 8px; background: rgba(6, 182, 212, 0.05);">
+              <div id="search-confirm-box"
+                style="display: none; margin-top: 12px; padding: 16px; border: 1px solid var(--accent-cyan); border-radius: 8px; background: rgba(6, 182, 212, 0.05);">
                 <p style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">
                   Add <strong id="confirm-skill-name" style="color: var(--accent-cyan);">Skill</strong> to your profile?
                 </p>
                 <div style="display: flex; gap: 8px;">
-                  <button class="btn btn-primary" id="btn-confirm-register" style="font-size: 13px; padding: 6px 16px;">Yes, Register</button>
-                  <button class="btn btn-outline" onclick="app.cancelRegisterSkill()" style="font-size: 13px; padding: 6px 16px;">Cancel</button>
+                  <button class="btn btn-primary" id="btn-confirm-register"
+                    style="font-size: 13px; padding: 6px 16px;">Yes, Register</button>
+                  <button class="btn btn-outline" onclick="app.cancelRegisterSkill()"
+                    style="font-size: 13px; padding: 6px 16px;">Cancel</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-          <!-- SUB-VIEW 2: Skill Detail Page -->
-          <div id="student-skill-detail-container" style="display: none;">
-            <div class="detail-view-header">
-              <button class="detail-back-btn" onclick="app.backToSkillsList()">← Back to My Skills</button>
-              <h2 id="detail-skill-header-title" class="gradient-text" style="font-size: 28px;">Python Skill Details
-              </h2>
+        <!-- SUB-VIEW 2: Skill Detail Page -->
+        <div id="student-skill-detail-container" style="display: none;">
+          <div class="detail-view-header">
+            <button class="detail-back-btn" onclick="app.backToSkillsList()">← Back to My Skills</button>
+            <h2 id="detail-skill-header-title" class="gradient-text" style="font-size: 28px;">Python Skill Details
+            </h2>
+          </div>
+
+          <!-- Test 1 Section -->
+          <div class="detail-test-section" id="detail-test-1-section">
+            <div class="detail-side-panel">
+              <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 1</div>
+              <div class="score-chart-wrapper">
+                <div class="score-pie-chart" id="t1-score-chart">
+                  <span class="score-pie-val" id="t1-score-val">8.0</span>
+                </div>
+              </div>
+              <h4 style="font-size: 14px;">Test 1 Score</h4>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Evidence Quality</p>
             </div>
 
-            <!-- Test 1 Section -->
-            <div class="detail-test-section" id="detail-test-1-section">
-              <div class="detail-side-panel">
-                <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 1</div>
-                <div class="score-chart-wrapper">
-                  <div class="score-pie-chart" id="t1-score-chart">
-                    <span class="score-pie-val" id="t1-score-val">8.0</span>
-                  </div>
-                </div>
-                <h4 style="font-size: 14px;">Test 1 Score</h4>
-                <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Evidence Quality</p>
-              </div>
+            <div class="detail-main-panel">
+              <h3 class="detail-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                  <path d="M12 2H2v10h10V2z" />
+                  <path d="M12 12H2v10h10V12z" />
+                  <path d="M22 2h-10v10h10V2z" />
+                  <path d="M22 12h-10v10h10V12z" />
+                </svg>
+                Test 1: AI Evidence Scan
+              </h3>
+              <p id="t1-description-text" style="font-size: 13px; color: var(--text-secondary);">Complexity, history,
+                and authenticity analysis of uploaded project repositories.</p>
 
-              <div class="detail-main-panel">
-                <h3 class="detail-section-title">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
-                    <path d="M12 2H2v10h10V2z" />
-                    <path d="M12 12H2v10h10V12z" />
-                    <path d="M22 2h-10v10h10V2z" />
-                    <path d="M22 12h-10v10h10V12z" />
-                  </svg>
-                  Test 1: AI Evidence Scan
-                </h3>
-                <p style="font-size: 13px; color: var(--text-secondary);">Complexity, history, and authenticity analysis
-                  of uploaded project repositories.</p>
-
-                <!-- Uploaded links / file links -->
-                <div style="margin-top: 8px;">
-                  <div class="form-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">
-                    Uploaded Evidence Links</div>
-                  <div class="uploaded-links-list" id="t1-uploaded-links">
-                    <!-- Dynamically populated links -->
-                  </div>
-                </div>
-
-                <!-- Scanner console or upload form if not uploaded -->
-                <div id="t1-scan-workarea" style="margin-top: 12px;">
-                  <!-- Either scanner logs or submission form goes here -->
+              <!-- Uploaded links / file links -->
+              <div style="margin-top: 8px;">
+                <div class="form-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">
+                  Uploaded Evidence Links</div>
+                <div class="uploaded-links-list" id="t1-uploaded-links">
+                  <!-- Dynamically populated links -->
                 </div>
               </div>
-            </div>
 
-            <!-- Test 2 Section -->
-            <div class="detail-test-section" id="detail-test-2-section">
-              <div class="detail-side-panel">
-                <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 2</div>
-                <div class="score-chart-wrapper">
-                  <div class="score-pie-chart" id="t2-score-chart">
-                    <span class="score-pie-val" id="t2-score-val">8.8</span>
-                  </div>
-                </div>
-                <h4 style="font-size: 14px;">Test 2 Score</h4>
-                <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" id="t2-date-val">July 2026</p>
-              </div>
-
-              <div class="detail-main-panel">
-                <h3 class="detail-section-title">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
-                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                  Test 2: Calibrated Process Assessment
-                </h3>
-                <p style="font-size: 13px; color: var(--text-secondary);">Direct evaluation of problem planning,
-                  checkpoint validation, and design decisions.</p>
-
-                <div id="t2-content-area" style="margin-top: 8px;">
-                  <!-- Either thinking trace details or 'take test' action goes here -->
-                </div>
+              <!-- Scanner console or upload form if not uploaded -->
+              <div id="t1-scan-workarea" style="margin-top: 12px;">
+                <!-- Either scanner logs or submission form goes here -->
               </div>
             </div>
           </div>
 
-          <!-- SUB-VIEW 3: Interactive Process Test Wizard -->
-          <div id="student-test-wizard-container" class="card" style="display: none;">
+          <!-- Test 2 Section -->
+          <div class="detail-test-section" id="detail-test-2-section">
+            <div class="detail-side-panel">
+              <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 2</div>
+              <div class="score-chart-wrapper">
+                <div class="score-pie-chart" id="t2-score-chart">
+                  <span class="score-pie-val" id="t2-score-val">8.8</span>
+                </div>
+              </div>
+              <h4 style="font-size: 14px;">Test 2 Score</h4>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" id="t2-date-val">July 2026</p>
+            </div>
+
+            <div class="detail-main-panel">
+              <h3 class="detail-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                Test 2: Calibrated Process Assessment
+              </h3>
+              <p style="font-size: 13px; color: var(--text-secondary);">Direct evaluation of problem planning,
+                checkpoint validation, and design decisions.</p>
+
+              <div id="t2-content-area" style="margin-top: 8px;">
+                <!-- Either thinking trace details or 'take test' action goes here -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW 3: Interactive Process Test Wizard -->
+        <div id="student-test-wizard-container" class="card" style="display: none;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+            <h3>Process-Based Calibrated Assessment</h3>
+            <span class="badge badge-blue">Skill: <span id="test-skill-name">Python</span></span>
+          </div>
+
+          <div class="test-stage-indicator">
+            <div class="test-step active" id="test-step-1">
+              <div class="test-step-dot">1</div>
+              <span style="font-size: 11px; font-weight: 600;">Plan Approach</span>
+            </div>
+            <div class="test-step" id="test-step-2">
+              <div class="test-step-dot">2</div>
+              <span style="font-size: 11px; font-weight: 600;">Implementation Checkpoints</span>
+            </div>
+            <div class="test-step" id="test-step-3">
+              <div class="test-step-dot">3</div>
+              <span style="font-size: 11px; font-weight: 600;">Critical Justification</span>
+            </div>
+          </div>
+
+          <!-- Redirect Gate Screen -->
+          <div id="test-redirect-gate-view" class="test-stage-box" style="display: block;">
+            <h3
+              style="font-size: 16px; margin-bottom: 8px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+              <span
+                style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
+              Redirecting to Secure Proctoring Platform
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 20px;">
+              You are being redirected to the AmbitionBridge Secure Sandbox Environment (LeetCode-Style integration).
+              Please complete system hardware calibration checks below to proceed.
+            </p>
+
+            <div class="grid grid-2" style="gap: 20px; margin-bottom: 24px;">
+              <!-- Simulated Webcam View -->
+              <div
+                style="background: #020617; border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; height: 160px;">
+                <div
+                  style="position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(16,185,129,0.3);">
+                  <span
+                    style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
+                  <span
+                    style="font-size: 9px; color: #10b981; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Live
+                    Webcam Feed</span>
+                </div>
+                <div style="font-size: 40px; margin-bottom: 8px; filter: drop-shadow(0 0 10px rgba(6,182,212,0.3));">👤
+                </div>
+                <div id="proctor-name" style="font-size: 12px; font-weight: 700; color: var(--text-primary);">Aman
+                  Sharma</div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Calibration Confirmed (100%
+                  face match)</div>
+              </div>
+
+              <!-- System Check List -->
+              <div
+                style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div
+                  style="font-size: 12px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
+                  Integrity System Status
+                </div>
+                <div style="font-size: 11px; display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between;"><span
+                      style="color: var(--text-secondary);">📷 Webcam Proctor:</span> <strong style="color: #10b981;">🟢
+                      CALIBRATED</strong></div>
+                  <div style="display: flex; justify-content: space-between;"><span
+                      style="color: var(--text-secondary);">🎙️ Microphone Monitor:</span> <strong
+                      style="color: #10b981;">🟢 CONNECTED</strong></div>
+                  <div style="display: flex; justify-content: space-between;"><span
+                      style="color: var(--text-secondary);">🔒 Browser Fullscreen lock:</span> <strong
+                      style="color: #10b981;">🟢 SECURED</strong></div>
+                  <div style="display: flex; justify-content: space-between;"><span
+                      style="color: var(--text-secondary);">🛡️ Plagiarism Copy-Guard:</span> <strong
+                      style="color: #10b981;">🟢 INITIALIZED</strong></div>
+                </div>
+                <div
+                  style="font-size: 10px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; font-style: italic;">
+                  * AI plagiarism shield monitors typing velocity, keyboard buffer logs, and copy-paste signatures.
+                </div>
+              </div>
+            </div>
+
             <div
-              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
-              <h3>Process-Based Calibrated Assessment</h3>
-              <span class="badge badge-blue">Skill: <span id="test-skill-name">Python</span></span>
-            </div>
-
-            <div class="test-stage-indicator">
-              <div class="test-step active" id="test-step-1">
-                <div class="test-step-dot">1</div>
-                <span style="font-size: 11px; font-weight: 600;">Plan Approach</span>
-              </div>
-              <div class="test-step" id="test-step-2">
-                <div class="test-step-dot">2</div>
-                <span style="font-size: 11px; font-weight: 600;">Implementation Checkpoints</span>
-              </div>
-              <div class="test-step" id="test-step-3">
-                <div class="test-step-dot">3</div>
-                <span style="font-size: 11px; font-weight: 600;">Critical Justification</span>
-              </div>
-            </div>
-
-            <!-- Stage 1 View: Planning -->
-            <div id="test-stage-1-view" class="test-stage-box">
-              <h4 style="margin-bottom: 12px;">Step 1: Architect and Plan your solution</h4>
-              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-                You are tasked with building a high-throughput file ingestion script in Python that parses raw JSON
-                files, validates schemas, and saves them to parquet. Before coding, explain your strategy for handling
-                memory constraints if files exceed RAM capacity.
-              </p>
-              <div class="form-group">
-                <textarea class="form-control" rows="5" id="test-planning-input"
-                  placeholder="Type your architectural plan (e.g. chunked streaming, generators, parallel pipelines...)"></textarea>
-              </div>
-              <button class="btn btn-primary" onclick="app.submitTestStage1()">Confirm Plan & Proceed</button>
-            </div>
-
-            <!-- Stage 2 View: Coding Checkpoints -->
-            <div id="test-stage-2-view" class="test-stage-box" style="display: none;">
-              <h4 style="margin-bottom: 12px;">Step 2: Choose the optimal coding checkpoint block</h4>
-              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-                Your plan calls for chunked processing. Select the code block that correctly implements a streaming file
-                reader using generators to process chunks sequentially.
-              </p>
-
-              <div class="form-group">
-                <label class="form-label"
-                  style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
-                  <input type="radio" name="checkpoint-code" value="opt1" checked>
-                  <div>
-                    <strong style="display: block; margin-bottom: 4px;">Option A: Standard Generator Loop</strong>
-                    <code
-                      style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
-def read_chunks(file_path, size=1024):
-    with open(file_path, 'r') as f:
-        while True:
-            data = f.read(size)
-            if not data: break
-            yield data
-                    </code>
-                  </div>
-                </label>
-
-                <label class="form-label"
-                  style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-                  <input type="radio" name="checkpoint-code" value="opt2">
-                  <div>
-                    <strong style="display: block; margin-bottom: 4px;">Option B: Entire In-Memory Read</strong>
-                    <code
-                      style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
-def read_all_chunks(file_path):
-    with open(file_path, 'r') as f:
-        return [chunk for chunk in f.readlines()]
-                    </code>
-                  </div>
-                </label>
-              </div>
-              <button class="btn btn-primary" onclick="app.submitTestStage2()">Validate Checkpoint & Proceed</button>
-            </div>
-
-            <!-- Stage 3 View: Justification -->
-            <div id="test-stage-3-view" class="test-stage-box" style="display: none;">
-              <h4 style="margin-bottom: 12px;">Step 3: Justify your optimization choice</h4>
-              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-                Why did you select the generator-based iteration method over loading lines into a collection and
-                returning it?
-              </p>
-              <div class="form-group">
-                <textarea class="form-control" rows="4" id="test-justification-input"
-                  placeholder="Provide a logical justification of performance trade-offs..."></textarea>
-              </div>
-              <button class="btn btn-primary" onclick="app.submitTestStage3()">Finalize Test and Score</button>
+              style="border-top: 1px solid var(--border-color); padding-top: 16px; display: flex; gap: 12px; justify-content: flex-end;">
+              <button class="btn btn-outline" onclick="app.backToSkillsList()"
+                style="font-size: 13px; padding: 8px 16px;">Cancel & Exit</button>
+              <button class="btn btn-primary" onclick="app.enterSecureEnvironment()"
+                style="background: var(--green-gradient); font-size: 13px; padding: 8px 24px; font-weight: 700; box-shadow: 0 0 15px rgba(16,185,129,0.3);">Enter
+                Secure Test Environment</button>
             </div>
           </div>
+
+          <!-- Stage 1 View: Planning -->
+          <div id="test-stage-1-view" class="test-stage-box" style="display: none;">
+            <!-- Proctoring status bar -->
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span
+                  style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
+                <span
+                  style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; text-transform: uppercase;">📹
+                  Camera & Mic Proctoring Active</span>
+              </div>
+              <div style="font-size: 10px; color: var(--text-muted);">
+                🔒 Browser Locked | 🛡️ Keystroke Plagiarism Scan ON
+              </div>
+            </div>
+
+            <h4 style="margin-bottom: 12px;">Step 1: Architect and Plan your solution</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+              You are tasked with building a high-throughput file ingestion script in Python that parses raw JSON
+              files, validates schemas, and saves them to parquet. Before coding, explain your strategy for handling
+              memory constraints if files exceed RAM capacity.
+            </p>
+            <div class="form-group">
+              <textarea class="form-control" rows="5" id="test-planning-input" onpaste="app.handleTestPaste(event)"
+                placeholder="Type your architectural plan (e.g. chunked streaming, generators, parallel pipelines...)"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="app.submitTestStage1()">Confirm Plan & Proceed</button>
+          </div>
+
+          <!-- Stage 2 View: Coding Checkpoints -->
+          <div id="test-stage-2-view" class="test-stage-box" style="display: none;">
+            <!-- Proctoring status bar -->
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span
+                  style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
+                <span
+                  style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; text-transform: uppercase;">📹
+                  Camera & Mic Proctoring Active</span>
+              </div>
+              <div style="font-size: 10px; color: var(--text-muted);">
+                🔒 Browser Locked | 🛡️ Keystroke Plagiarism Scan ON
+              </div>
+            </div>
+
+            <h4 id="test-2-title" style="margin-bottom: 12px;">Step 2: Choose the optimal design checkpoint block</h4>
+            <p id="test-2-description" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+              <!-- Dynamically populated -->
+            </p>
+
+            <div class="form-group" id="test-2-options-container">
+              <!-- Dynamically populated options -->
+            </div>
+            <button class="btn btn-primary" onclick="app.submitTestStage2()">Validate Checkpoint & Proceed</button>
+          </div>
+
+          <!-- Stage 3 View: Justification -->
+          <div id="test-stage-3-view" class="test-stage-box" style="display: none;">
+            <!-- Proctoring status bar -->
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span
+                  style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
+                <span
+                  style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; text-transform: uppercase;">📹
+                  Camera & Mic Proctoring Active</span>
+              </div>
+              <div style="font-size: 10px; color: var(--text-muted);">
+                🔒 Browser Locked | 🛡️ Keystroke Plagiarism Scan ON
+              </div>
+            </div>
+
+            <h4 style="margin-bottom: 12px;">Step 3: Justify your optimization choice</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+              Why did you select the generator-based iteration method over loading lines into a collection and
+              returning it?
+            </p>
+            <div class="form-group">
+              <textarea class="form-control" rows="4" id="test-justification-input" onpaste="app.handleTestPaste(event)"
+                placeholder="Provide a logical justification of performance trade-offs..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="app.submitTestStage3()">Finalize Test and Score</button>
+          </div>
+        </div>
 
         <!-- Tab: Student Scorecard -->
         <div id="student-tab-scorecard" class="student-tab">
@@ -689,17 +817,55 @@ def read_all_chunks(file_path):
                 <label class="form-label">Email Address</label>
                 <input type="email" class="form-control" id="profile-email" value="aman.sharma@vnit.edu">
               </div>
+              <div class="form-group">
+                <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>Upload Resume (PDF)</span>
+                  <span id="profile-resume-badge" class="badge badge-muted">Not Uploaded</span>
+                </label>
+                <input type="file" class="form-control" id="profile-resume-file" accept=".pdf"
+                  onchange="app.handleProfileFileChange('resume')" style="padding: 8px 12px; font-size: 12px;">
+                <div id="profile-resume-status"
+                  style="font-size: 11px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
+                  <span>No file uploaded</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>Upload CGPA Transcript (PDF)</span>
+                  <span id="profile-cgpa-badge" class="badge badge-muted">Not Uploaded</span>
+                </label>
+                <input type="file" class="form-control" id="profile-cgpa-file" accept=".pdf"
+                  onchange="app.handleProfileFileChange('cgpa')" style="padding: 8px 12px; font-size: 12px;">
+                <div id="profile-cgpa-status"
+                  style="font-size: 11px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
+                  <span>No file uploaded</span>
+                </div>
+              </div>
             </div>
-            <button class="btn btn-primary" onclick="app.saveStudentProfile()">Save Profile Updates</button>
+
+            <!-- Dynamic Verification Terminal -->
+            <div id="profile-ocr-console"
+              style="display: none; margin-top: 16px; margin-bottom: 16px; background: #020617; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: #10b981; max-height: 140px; overflow-y: auto;">
+              <!-- OCR logs are appended here -->
+            </div>
+
+            <button class="btn btn-primary" onclick="app.saveStudentProfile()">Save Profile Updates & Verify</button>
           </div>
-          
+
           <div class="consent-banner" style="margin-top: 24px;">
             <div>
-              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 2px;">Recruiter Data Sharing Consent</h4>
-              <p style="font-size: 12px; color: var(--text-secondary);">Toggle sharing individual repository codes and test traces with placement coordinators.</p>
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 2px;">Share Test Documents with Recruiters
+              </h4>
+              <p style="font-size: 12px; color: var(--text-secondary);">When enabled, recruiters can pay to unlock your
+                <strong>Test 1 evidence documents</strong> (uploaded repos, PDFs, files) and <strong>Test 2
+                  analysis</strong> (thinking trace & reasoning logs). Your combined scores remain visible regardless.
+              </p>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px; font-style: italic;">This is a paid
+                premium feature for recruiters — they pay to see your detailed evidence & test logs.</p>
             </div>
             <div style="display: flex; align-items: center; gap: 12px;">
-              <span id="consent-status-label" class="badge badge-green" style="font-size: 11px; padding: 4px 8px; width: 42px; text-align: center;">ON</span>
+              <span id="consent-status-label" class="badge badge-green"
+                style="font-size: 11px; padding: 4px 8px; width: 42px; text-align: center;">ON</span>
               <label class="slider-switch-label">
                 <input type="checkbox" id="student-consent-toggle" checked onchange="app.toggleStudentConsent()">
                 <span class="slider-switch" id="toggle-bg"></span>
@@ -717,12 +883,16 @@ def read_all_chunks(file_path):
     <div class="container" id="recruiter-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
       <div style="text-align: center; margin-bottom: 32px;">
         <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Recruiter Authentication</h2>
-        <p style="color: var(--text-secondary); font-size: 14px;">Access corporate placement drives or register a new company evaluator account.</p>
+        <p style="color: var(--text-secondary); font-size: 14px;">Access corporate placement drives or register a new
+          company evaluator account.</p>
       </div>
 
-      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
-        <button class="btn btn-primary" id="btn-recruiter-login-tab" onclick="app.toggleRecruiterAuthForm('login')" style="flex: 1;">Login</button>
-        <button class="btn btn-outline" id="btn-recruiter-signup-tab" onclick="app.toggleRecruiterAuthForm('signup')" style="flex: 1;">Register Company</button>
+      <div
+        style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-recruiter-login-tab" onclick="app.toggleRecruiterAuthForm('login')"
+          style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-recruiter-signup-tab" onclick="app.toggleRecruiterAuthForm('signup')"
+          style="flex: 1;">Register Company</button>
       </div>
 
       <!-- Login Section -->
@@ -730,14 +900,24 @@ def read_all_chunks(file_path):
         <div class="card" style="padding: 24px;">
           <div class="form-group" style="margin-bottom: 20px;">
             <label class="form-label" style="font-weight: 700;">Select Corporate Account</label>
-            <select class="form-control" id="login-recruiter-select" style="width: 100%;" onchange="app.onRecruiterLoginSelectChange()">
+            <select class="form-control" id="login-recruiter-select" style="width: 100%;"
+              onchange="app.onRecruiterLoginSelectChange()">
               <!-- Dynamically populated -->
             </select>
           </div>
-          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
-            or log in using ID: <span id="login-recruiter-selected-details" style="color: var(--accent-cyan); font-weight: 600;">REC-GGL</span>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" style="font-weight: 700;">Select Corporate Office Location</label>
+            <select class="form-control" id="login-recruiter-office" style="width: 100%;">
+              <!-- Dynamically populated -->
+            </select>
           </div>
-          <button class="btn btn-primary" onclick="app.loginRecruiter()" style="width: 100%;">Access Placement Drives</button>
+          <div
+            style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using ID: <span id="login-recruiter-selected-details"
+              style="color: var(--accent-cyan); font-weight: 600;">REC-GGL</span>
+          </div>
+          <button class="btn btn-primary" onclick="app.loginRecruiter()" style="width: 100%;">Access Placement
+            Drives</button>
         </div>
       </div>
 
@@ -751,6 +931,10 @@ def read_all_chunks(file_path):
           <div class="form-group" style="margin-bottom: 16px;">
             <label class="form-label">Corporate Recruiter ID</label>
             <input type="text" class="form-control" id="signup-recruiter-id" placeholder="e.g. REC-AMZ">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Corporate Office Location</label>
+            <input type="text" class="form-control" id="signup-recruiter-office" placeholder="e.g. Bengaluru Campus">
           </div>
           <div class="grid grid-2" style="gap: 16px; margin-bottom: 16px;">
             <div class="form-group">
@@ -766,7 +950,8 @@ def read_all_chunks(file_path):
               </select>
             </div>
           </div>
-          <button class="btn btn-primary" onclick="app.signupRecruiter()" style="width: 100%;">Register Company & Log In</button>
+          <button class="btn btn-primary" onclick="app.signupRecruiter()" style="width: 100%;">Register Company & Log
+            In</button>
         </div>
       </div>
     </div>
@@ -783,9 +968,12 @@ def read_all_chunks(file_path):
           <p style="font-size: 12px; color: var(--text-secondary);" id="sidebar-recruiter-details">CSE Recruiter</p>
         </div>
         <ul class="sidebar-menu">
-          <li class="sidebar-item active" onclick="app.showRecruiterTab('drives')"><button>Placement Drives</button></li>
+          <li class="sidebar-item active" onclick="app.showRecruiterTab('drives')"><button>Placement Drives</button>
+          </li>
           <li class="sidebar-item" onclick="app.showRecruiterTab('db')"><button>Candidate Directory</button></li>
-          <li class="sidebar-item" onclick="app.logoutRecruiter()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+          <li class="sidebar-item" onclick="app.logoutRecruiter()"
+            style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button
+              style="color: #ef4444 !important;">Logout</button></li>
         </ul>
       </aside>
 
@@ -806,7 +994,8 @@ def read_all_chunks(file_path):
               style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
               <div style="display: flex; gap: 12px; flex: 1; max-width: 680px; flex-wrap: wrap; align-items: center;">
                 <input type="text" class="form-control" id="search-candidate-input"
-                  placeholder="Search candidate name or skill..." oninput="app.filterCandidates()" style="flex: 1; min-width: 160px;">
+                  placeholder="Search candidate name or skill..." oninput="app.filterCandidates()"
+                  style="flex: 1; min-width: 160px;">
                 <select class="form-control" id="filter-branch-select" style="max-width: 110px;"
                   onchange="app.filterCandidates()">
                   <option value="ALL">All Branches</option>
@@ -820,7 +1009,8 @@ def read_all_chunks(file_path):
                   <option value="COMBINED_DESC">Sort: Combined Score</option>
                 </select>
                 <div style="display: flex; align-items: center; gap: 8px; margin-left: 4px;">
-                  <span style="font-size: 11px; color: var(--text-secondary); white-space: nowrap;">Split by Skills:</span>
+                  <span style="font-size: 11px; color: var(--text-secondary); white-space: nowrap;">Split by
+                    Skills:</span>
                   <label class="slider-switch-label" style="transform: scale(0.8); margin-bottom: 0;">
                     <input type="checkbox" id="recruiter-split-skills-toggle" onchange="app.onSplitToggleChange()">
                     <span class="slider-switch"></span>
@@ -835,7 +1025,7 @@ def read_all_chunks(file_path):
 
           <div class="table-container">
             <table class="data-table">
-              <thead>
+              <thead id="recruiter-table-thead">
                 <tr>
                   <th>Student Name</th>
                   <th>Branch</th>
@@ -879,12 +1069,16 @@ def read_all_chunks(file_path):
     <div class="container" id="college-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
       <div style="text-align: center; margin-bottom: 32px;">
         <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">College Administration Panel</h2>
-        <p style="color: var(--text-secondary); font-size: 14px;">Sign in to placements officer credentials or register a new campus coordination link.</p>
+        <p style="color: var(--text-secondary); font-size: 14px;">Sign in to placements officer credentials or register
+          a new campus coordination link.</p>
       </div>
 
-      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
-        <button class="btn btn-primary" id="btn-college-login-tab" onclick="app.toggleCollegeAuthForm('login')" style="flex: 1;">Login</button>
-        <button class="btn btn-outline" id="btn-college-signup-tab" onclick="app.toggleCollegeAuthForm('signup')" style="flex: 1;">Register Coordinator</button>
+      <div
+        style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-college-login-tab" onclick="app.toggleCollegeAuthForm('login')"
+          style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-college-signup-tab" onclick="app.toggleCollegeAuthForm('signup')"
+          style="flex: 1;">Register Coordinator</button>
       </div>
 
       <!-- Login Section -->
@@ -892,14 +1086,18 @@ def read_all_chunks(file_path):
         <div class="card" style="padding: 24px;">
           <div class="form-group" style="margin-bottom: 20px;">
             <label class="form-label" style="font-weight: 700;">Select Campus Office</label>
-            <select class="form-control" id="login-college-select" style="width: 100%;" onchange="app.onCollegeLoginSelectChange()">
+            <select class="form-control" id="login-college-select" style="width: 100%;"
+              onchange="app.onCollegeLoginSelectChange()">
               <!-- Dynamically populated -->
             </select>
           </div>
-          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
-            or log in using Code: <span id="login-college-selected-details" style="color: var(--accent-cyan); font-weight: 600;">VNIT-NGP</span>
+          <div
+            style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using Code: <span id="login-college-selected-details"
+              style="color: var(--accent-cyan); font-weight: 600;">VNIT-NGP</span>
           </div>
-          <button class="btn btn-primary" onclick="app.loginCollege()" style="width: 100%;">Access College Panel</button>
+          <button class="btn btn-primary" onclick="app.loginCollege()" style="width: 100%;">Access College
+            Panel</button>
         </div>
       </div>
 
@@ -921,10 +1119,12 @@ def read_all_chunks(file_path):
             </div>
             <div class="form-group">
               <label class="form-label">Department Email</label>
-              <input type="email" class="form-control" id="signup-college-email" placeholder="e.g. placements@iitb.ac.in">
+              <input type="email" class="form-control" id="signup-college-email"
+                placeholder="e.g. placements@iitb.ac.in">
             </div>
           </div>
-          <button class="btn btn-primary" onclick="app.signupCollege()" style="width: 100%;">Register Coordinator & Log In</button>
+          <button class="btn btn-primary" onclick="app.signupCollege()" style="width: 100%;">Register Coordinator & Log
+            In</button>
         </div>
       </div>
     </div>
@@ -942,7 +1142,9 @@ def read_all_chunks(file_path):
         </div>
         <ul class="sidebar-menu">
           <li class="sidebar-item active"><button>Dashboard Stats</button></li>
-          <li class="sidebar-item" onclick="app.logoutCollege()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+          <li class="sidebar-item" onclick="app.logoutCollege()"
+            style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button
+              style="color: #ef4444 !important;">Logout</button></li>
         </ul>
       </aside>
 
@@ -999,15 +1201,20 @@ def read_all_chunks(file_path):
 
   <!-- ================= DETAILED SCORECARD MODAL ================= -->
   <div class="modal-overlay" id="scorecard-detail-modal">
-    <div class="modal-card" style="max-width: 680px;">
+    <div class="modal-card" style="max-width: 680px; max-height: 75vh; display: flex; flex-direction: column;">
       <button class="modal-close" onclick="app.closeScorecardDetailModal()">&times;</button>
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px; flex-shrink: 0;">
         <h3 id="detail-modal-student-name">Aman Sharma</h3>
         <span class="badge badge-green">Authenticated Trace Profile</span>
       </div>
       
+      <div style="overflow-y: auto; flex: 1; padding-right: 8px;">
+
       <!-- Fused Skill Selector Tabs -->
-      <div id="detail-modal-skills-tabs" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;"></div>
+      <div id="detail-modal-skills-tabs"
+        style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+      </div>
 
       <div class="grid grid-2" style="margin-bottom: 24px;">
         <div>
@@ -1038,7 +1245,7 @@ def read_all_chunks(file_path):
         </div>
       </div>
 
-      <!-- Gated Detailed Evidence Trace -->
+      <!-- Gated Detailed Evidence Trace — Premium Paid Feature -->
       <div id="modal-gated-evidence-section">
         <div class="card"
           style="border: 1px dashed var(--accent-amber); background: rgba(245, 158, 11, 0.03); text-align: center; padding: 24px;"
@@ -1048,31 +1255,71 @@ def read_all_chunks(file_path):
             <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <h4 style="margin-bottom: 4px;">Detail-Level Evidence Code Traces Locked</h4>
-          <p style="font-size: 12px; color: var(--text-secondary); max-width: 420px; margin: 0 auto 16px auto;">
-            Recruiters pay a premium to unlock the verified project repositories, git commit metadata graphs, and
-            calibrated test logs.</p>
+          <h4 style="margin-bottom: 4px;">Test Documents & Analysis Locked</h4>
+          <p style="font-size: 12px; color: var(--text-secondary); max-width: 420px; margin: 0 auto 8px auto;">
+            Pay to unlock the student's <strong>Test 1 evidence documents</strong> (uploaded repos, PDFs, project files)
+            and <strong>Test 2 thinking analysis</strong> (reasoning trace & process logs).</p>
+          <p
+            style="font-size: 11px; color: var(--text-muted); max-width: 420px; margin: 0 auto 16px auto; font-style: italic;">
+            This premium feature requires student consent. Combined scores remain visible for free.</p>
           <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;" id="btn-unlock-evidence"
-            onclick="app.unlockEvidenceDetail()">Unlock Detailed Evidence (Phase 1 Demo)</button>
+            onclick="app.unlockEvidenceDetail()">Unlock Test Docs & Analysis (Paid Premium)</button>
         </div>
 
         <div id="evidence-unlocked-view" style="display: none;">
-          <h4 style="margin-bottom: 12px; font-size: 14px; text-transform: uppercase; color: var(--accent-green);">
-            Unlocked Repository Trace Logs</h4>
-          <div
-            style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: var(--text-secondary);">
-            <div style="color: var(--accent-cyan);">> Checked: repo links matching git-commit metadata.</div>
-            <div>- Repository: <span id="detail-modal-repo-name">github.com/vnit-student/python-churn-model</span></div>
-            <div>- Commit verification: 96% confidence score (matching daily work times, authentic spacing).</div>
-            <div>- Project complexity check: meaningful operations used (pandas.DataFrame.merge, scikit-learn pipeline).
+          <!-- Test 1: Evidence Documents -->
+          <div style="margin-bottom: 16px;">
+            <h4
+              style="margin-bottom: 12px; font-size: 13px; text-transform: uppercase; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Test 1: Evidence Documents
+            </h4>
+            <div id="unlocked-t1-container"
+              style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: var(--text-secondary);">
+              <!-- Dynamically populated -->
             </div>
-            <div style="color: var(--accent-green); margin-top: 8px;">> Process Test Log:</div>
-            <div>- Stage 1 Plan: generator streaming outline submitted. (Calibrated score: 9.0/10)</div>
-            <div>- Stage 2 Checkpoint: Option A selected. (Calibrated score: 10/10)</div>
-            <div>- Stage 3 Justification: "Avoid holding large datasets in memory..." (Calibrated score: 8.5/10)</div>
+          </div>
+
+          <!-- Test 2: Thinking Trace & Analysis -->
+          <div style="margin-bottom: 16px;">
+            <h4
+              style="margin-bottom: 12px; font-size: 13px; text-transform: uppercase; color: var(--accent-green); display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              Test 2: Process Analysis & Reasoning Trace
+            </h4>
+            <div id="unlocked-t2-container"
+              style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: var(--text-secondary);">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Verified Profile Documents -->
+          <div>
+            <h4
+              style="margin-bottom: 12px; font-size: 13px; text-transform: uppercase; color: var(--accent-amber); display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Verified Profile Documents
+            </h4>
+            <div id="unlocked-profile-docs-container"
+              style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: var(--text-secondary);">
+              <!-- Dynamically populated -->
+            </div>
           </div>
         </div>
       </div>
+      </div> <!-- Scrollable body wrapper end -->
     </div>
   </div>
 
@@ -1168,6 +1415,35 @@ def read_all_chunks(file_path):
       </div>
     </div>
   </footer>
+
+  <!-- ================= DOCUMENT PREVIEW MODAL ================= -->
+  <div class="modal-overlay" id="document-preview-modal" style="z-index: 1100;">
+    <div class="modal-card"
+      style="max-width: 800px; width: 90%; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-lg);">
+      <button class="modal-close" onclick="app.closeDocumentPreviewModal()">&times;</button>
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 20px;">
+        <h3 id="preview-modal-title"
+          style="font-size: 18px; font-weight: 700; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
+          Document Preview
+        </h3>
+        <span class="badge badge-green" id="preview-modal-stamp">Verified Evidence</span>
+      </div>
+
+      <!-- Document Content Viewer -->
+      <div id="preview-modal-content"
+        style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; min-height: 350px; max-height: 500px; overflow-y: auto; font-family: var(--font-body); font-size: 14px; line-height: 1.6;">
+        <!-- Filled dynamically -->
+      </div>
+
+      <div
+        style="display: flex; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px; gap: 12px;">
+        <button class="btn btn-outline" onclick="app.closeDocumentPreviewModal()">Close Preview</button>
+        <button class="btn btn-primary" id="preview-modal-download-btn" onclick="app.downloadPreviewFile()">Download
+          Original File</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -51,7 +51,11 @@ class AmbitionBridgeApp {
     }
     const savedRecruiterId = localStorage.getItem('currentRecruiterId');
     if (savedRecruiterId) {
-      this.currentRecruiter = this.mockRecruiters.find(r => r.id === savedRecruiterId) || null;
+      const baseRecruiter = this.mockRecruiters.find(r => r.id === savedRecruiterId);
+      if (baseRecruiter) {
+        this.currentRecruiter = Object.assign({}, baseRecruiter);
+        this.currentRecruiter.selectedOffice = localStorage.getItem('currentRecruiterOffice') || 'Corporate Office';
+      }
     }
     const savedCollegeCode = localStorage.getItem('currentCollegeCode');
     if (savedCollegeCode) {
@@ -71,6 +75,11 @@ class AmbitionBridgeApp {
     this.renderAvailableSkills();
     this.renderMySkills();
 
+    // Populate all authentication portal dropdown lists on initial load
+    this.populateLoginDropdown();
+    this.populateRecruiterLoginDropdown();
+    this.populateCollegeLoginDropdown();
+
     console.log("AmbitionBridge App Initialized!");
   }
 
@@ -79,6 +88,16 @@ class AmbitionBridgeApp {
     const stored = localStorage.getItem('ab_students_db');
     if (stored) {
       this.mockStudents = JSON.parse(stored);
+      // Migrate existing records to include verified resume and transcript files
+      this.mockStudents.forEach(student => {
+        if (student.resumeFileName === undefined) {
+          student.resumeFileName = `${student.name.replace(/\s+/g, '_')}_Resume.pdf`;
+          student.cgpaFileName = `${student.name.replace(/\s+/g, '_')}_Transcript.pdf`;
+          student.cgpaVerified = true;
+          student.resumeVerified = true;
+        }
+      });
+      this.saveToLocalStorage();
     } else {
       this.mockStudents = [
         {
@@ -88,6 +107,10 @@ class AmbitionBridgeApp {
           college: "VNIT Nagpur",
           email: "aman.sharma@vnit.edu",
           cgpa: 8.45,
+          resumeFileName: "Aman_Sharma_Resume.pdf",
+          cgpaFileName: "Aman_Sharma_Transcript.pdf",
+          cgpaVerified: true,
+          resumeVerified: true,
           skills: {
             "python": {
               verified: true,
@@ -139,6 +162,10 @@ class AmbitionBridgeApp {
           college: "VNIT Nagpur",
           email: "rohan.d@vnit.edu",
           cgpa: 7.90,
+          resumeFileName: "Rohan_Deshmukh_Resume.pdf",
+          cgpaFileName: "Rohan_Deshmukh_Transcript.pdf",
+          cgpaVerified: true,
+          resumeVerified: true,
           skills: {
             "python": {
               verified: true,
@@ -169,6 +196,10 @@ class AmbitionBridgeApp {
           college: "VNIT Nagpur",
           email: "priya.patel@vnit.edu",
           cgpa: 8.20,
+          resumeFileName: "Priya_Patel_Resume.pdf",
+          cgpaFileName: "Priya_Patel_Transcript.pdf",
+          cgpaVerified: true,
+          resumeVerified: true,
           skills: {
             "autocad": {
               verified: true,
@@ -199,6 +230,10 @@ class AmbitionBridgeApp {
           college: "VNIT Nagpur",
           email: "vikram.rao@vnit.edu",
           cgpa: 7.50,
+          resumeFileName: "Vikram_Rao_Resume.pdf",
+          cgpaFileName: "Vikram_Rao_Transcript.pdf",
+          cgpaVerified: true,
+          resumeVerified: true,
           skills: {
             "staad": {
               verified: true,
@@ -228,7 +263,7 @@ class AmbitionBridgeApp {
 
     // Seed recruiters
     const savedRecruiters = localStorage.getItem('mockRecruiters');
-    if (savedRecruiters) {
+    if (savedRecruiters && JSON.parse(savedRecruiters).length > 0) {
       this.mockRecruiters = JSON.parse(savedRecruiters);
     } else {
       this.mockRecruiters = [
@@ -242,7 +277,7 @@ class AmbitionBridgeApp {
 
     // Seed colleges
     const savedColleges = localStorage.getItem('mockColleges');
-    if (savedColleges) {
+    if (savedColleges && JSON.parse(savedColleges).length > 0) {
       this.mockColleges = JSON.parse(savedColleges);
     } else {
       this.mockColleges = [
@@ -413,6 +448,62 @@ class AmbitionBridgeApp {
       label.className = consent ? "badge badge-green" : "badge badge-muted";
     }
 
+    // Sync profile document upload statuses
+    const resumeStatus = document.getElementById('profile-resume-status');
+    const resumeBadge = document.getElementById('profile-resume-badge');
+    if (resumeStatus) {
+      if (student.resumeFileName) {
+        resumeStatus.innerHTML = `
+          <a href="#" class="uploaded-link-text evidence-clickable-link" style="font-size: 12px;" onclick="event.preventDefault(); app.previewDocument('${student.resumeFileName.replace(/'/g, "\\'")}', '${student.id}_resume')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; display: inline-block; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            ${student.resumeFileName}
+          </a>
+        `;
+        if (resumeBadge) {
+          resumeBadge.innerText = "Verified";
+          resumeBadge.className = "badge badge-green";
+        }
+      } else {
+        resumeStatus.innerHTML = `<span>No file uploaded</span>`;
+        if (resumeBadge) {
+          resumeBadge.innerText = "Not Uploaded";
+          resumeBadge.className = "badge badge-muted";
+        }
+      }
+    }
+
+    const cgpaStatus = document.getElementById('profile-cgpa-status');
+    const cgpaBadge = document.getElementById('profile-cgpa-badge');
+    if (cgpaStatus) {
+      if (student.cgpaFileName) {
+        cgpaStatus.innerHTML = `
+          <a href="#" class="uploaded-link-text evidence-clickable-link" style="font-size: 12px;" onclick="event.preventDefault(); app.previewDocument('${student.cgpaFileName.replace(/'/g, "\\'")}', '${student.id}_cgpa')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; display: inline-block; vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            ${student.cgpaFileName}
+          </a>
+        `;
+        if (cgpaBadge) {
+          cgpaBadge.innerText = "Verified";
+          cgpaBadge.className = "badge badge-green";
+        }
+      } else {
+        cgpaStatus.innerHTML = `<span>No file uploaded</span>`;
+        if (cgpaBadge) {
+          cgpaBadge.innerText = "Not Uploaded";
+          cgpaBadge.className = "badge badge-muted";
+        }
+      }
+    }
+
+    // Reset file inputs and hide ocr console
+    const resumeFileInput = document.getElementById('profile-resume-file');
+    const cgpaFileInput = document.getElementById('profile-cgpa-file');
+    if (resumeFileInput) resumeFileInput.value = '';
+    if (cgpaFileInput) cgpaFileInput.value = '';
+
+    const ocrConsole = document.getElementById('profile-ocr-console');
+    if (ocrConsole) ocrConsole.style.display = 'none';
+
     this.onStudentBranchChange();
   }
 
@@ -424,7 +515,7 @@ class AmbitionBridgeApp {
       const consent = toggle.checked;
       label.innerText = consent ? "ON" : "OFF";
       label.className = consent ? "badge badge-green" : "badge badge-muted";
-      
+
       // Update all skills consent
       Object.keys(student.skills).forEach(key => {
         student.skills[key].consent = consent;
@@ -433,14 +524,233 @@ class AmbitionBridgeApp {
     }
   }
 
-  saveStudentProfile() {
-    const name = document.getElementById('profile-name').value;
-    const id = document.getElementById('profile-id').value;
-    const branch = document.getElementById('profile-branch').value;
-    const cgpa = parseFloat(document.getElementById('profile-cgpa').value);
-    const email = document.getElementById('profile-email').value;
+  handleProfileFileChange(type) {
+    const fileInput = document.getElementById(`profile-${type}-file`);
+    const statusDiv = document.getElementById(`profile-${type}-status`);
+    const badge = document.getElementById(`profile-${type}-badge`);
 
-    // Save to active mock student state
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) return;
+
+    const file = fileInput.files[0];
+
+    if (!this.pendingProfileFiles) {
+      this.pendingProfileFiles = {};
+    }
+
+    if (this.pendingProfileFiles[type] && this.pendingProfileFiles[type].previewUrl) {
+      URL.revokeObjectURL(this.pendingProfileFiles[type].previewUrl);
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    this.pendingProfileFiles[type] = {
+      name: file.name,
+      file: file,
+      previewUrl: previewUrl
+    };
+
+    if (statusDiv) {
+      statusDiv.innerHTML = `
+        <span style="color: var(--accent-cyan); font-weight: 500;">📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
+        <span style="color: var(--text-muted); font-size: 10px;">Pending save & OCR scan</span>
+      `;
+    }
+    if (badge) {
+      badge.innerText = "Loaded";
+      badge.className = "badge badge-amber";
+    }
+  }
+
+  saveStudentProfile() {
+    const nameInput = document.getElementById('profile-name');
+    const idInput = document.getElementById('profile-id');
+    const branchInput = document.getElementById('profile-branch');
+    const cgpaInput = document.getElementById('profile-cgpa');
+    const emailInput = document.getElementById('profile-email');
+    const saveBtn = document.querySelector('button[onclick="app.saveStudentProfile()"]');
+
+    if (!nameInput || !idInput || !branchInput || !cgpaInput || !emailInput) return;
+
+    const name = nameInput.value.trim();
+    const id = idInput.value.trim();
+    const branch = branchInput.value;
+    const cgpa = parseFloat(cgpaInput.value);
+    const email = emailInput.value.trim();
+
+    if (!name || !id || !email || isNaN(cgpa)) {
+      alert("Please fill in all profile fields.");
+      return;
+    }
+
+    const student = this.currentStudent || this.mockStudents[0];
+    const hasNewResume = this.pendingProfileFiles && this.pendingProfileFiles.resume;
+    const hasNewCgpa = this.pendingProfileFiles && this.pendingProfileFiles.cgpa;
+
+    if (!hasNewResume && !hasNewCgpa) {
+      this.completeProfileSave(name, id, branch, cgpa, email);
+      return;
+    }
+
+    const consoleEl = document.getElementById('profile-ocr-console');
+    if (consoleEl) {
+      consoleEl.style.display = 'block';
+      consoleEl.innerHTML = `
+        <div class="scanner-line"></div>
+        <p>> Initiating OCR Document Parsing Engine for student validation...</p>
+      `;
+    }
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Verifying Docs via OCR...";
+    }
+
+    const logs = [];
+    let resumeName = hasNewResume ? this.pendingProfileFiles.resume.name : student.resumeFileName;
+    let cgpaName = hasNewCgpa ? this.pendingProfileFiles.cgpa.name : student.cgpaFileName;
+
+    logs.push(`> Ingesting uploaded documents...`);
+    if (hasNewResume) logs.push(`> Ingested Resume: "${resumeName}"`);
+    if (hasNewCgpa) logs.push(`> Ingested CGPA Transcript: "${cgpaName}"`);
+
+    logs.push(`> Running layout parsing & text layer extraction...`);
+
+    let validationFailed = false;
+    let failReason = "";
+
+    // Validate Resume PDF
+    if (hasNewResume) {
+      const fileLower = resumeName.toLowerCase();
+      const otherStudents = this.mockStudents.filter(s => s.id !== student.id);
+      const foundMismatch = otherStudents.find(s => {
+        const parts = s.name.split(' ');
+        return parts.some(part => part && fileLower.includes(part.toLowerCase()));
+      });
+      const hasMismatchTerm = fileLower.includes('mismatch') || fileLower.includes('fake') || fileLower.includes('other');
+
+      if (foundMismatch || hasMismatchTerm) {
+        const extractedName = foundMismatch ? foundMismatch.name : "Unknown Candidate";
+        logs.push(`> Extracted candidate name from Resume: "${extractedName}"`);
+        logs.push(`> [ERROR] Name Mismatch on Resume! Document belongs to "${extractedName}", but profile name is "${name}".`);
+        validationFailed = true;
+        failReason = `Resume owner name ("${extractedName}") does not match profile name ("${name}").`;
+      } else {
+        logs.push(`> Extracted candidate name from Resume: "${name}"`);
+        logs.push(`> [SUCCESS] Resume owner matches profile.`);
+      }
+    }
+
+    // Validate CGPA Transcript PDF
+    if (hasNewCgpa && !validationFailed) {
+      const fileLower = cgpaName.toLowerCase();
+      const otherStudents = this.mockStudents.filter(s => s.id !== student.id);
+      const foundMismatch = otherStudents.find(s => {
+        const parts = s.name.split(' ');
+        return parts.some(part => part && fileLower.includes(part.toLowerCase()));
+      });
+      const hasMismatchTerm = fileLower.includes('mismatch') || fileLower.includes('fake') || fileLower.includes('other');
+
+      if (foundMismatch || hasMismatchTerm) {
+        const extractedName = foundMismatch ? foundMismatch.name : "Unknown Candidate";
+        logs.push(`> Extracted student name from Transcript: "${extractedName}"`);
+        logs.push(`> [ERROR] Name Mismatch on Transcript! Document belongs to "${extractedName}", but profile name is "${name}".`);
+        validationFailed = true;
+        failReason = `Transcript document owner ("${extractedName}") does not match profile name ("${name}").`;
+      } else {
+        logs.push(`> Extracted student name from Transcript: "${name}"`);
+        logs.push(`> [SUCCESS] Transcript owner matches profile.`);
+
+        logs.push(`> Locating Cumulative Grade Point Average (CGPA) field...`);
+
+        // Extract numbers from filename (e.g. 8.45 or 7.9)
+        const numRegex = /(\d+\.\d+)/;
+        const match = cgpaName.match(numRegex);
+        let docCgpa = cgpa;
+
+        if (match) {
+          docCgpa = parseFloat(match[1]);
+        } else if (fileLower.includes('mismatch') || fileLower.includes('wrong')) {
+          docCgpa = cgpa - 1.0;
+        }
+
+        logs.push(`> Extracted CGPA from transcript PDF: "${docCgpa.toFixed(2)}"`);
+        logs.push(`> Comparing document CGPA with entered profile value "${cgpa.toFixed(2)}"...`);
+
+        if (Math.abs(docCgpa - cgpa) > 0.01) {
+          logs.push(`> [ERROR] CGPA Mismatch! Transcript value is "${docCgpa.toFixed(2)}", but profile value entered is "${cgpa.toFixed(2)}".`);
+          validationFailed = true;
+          failReason = `Entered CGPA (${cgpa.toFixed(2)}) does not match transcript CGPA (${docCgpa.toFixed(2)}).`;
+        } else {
+          logs.push(`> [SUCCESS] Transcript CGPA matches profile input.`);
+        }
+      }
+    }
+
+    if (!validationFailed) {
+      logs.push(`> Verifying university stamp and digital integrity signature...`);
+      logs.push(`> VNIT Registrar encryption certificate verified. Integrity: compliant.`);
+      logs.push(`> OCR validation checks passed! Saving profile updates.`);
+    }
+
+    let logIdx = 0;
+    const interval = setInterval(() => {
+      if (logIdx < logs.length) {
+        const p = document.createElement('p');
+        p.innerText = logs[logIdx];
+        if (logs[logIdx].includes('[ERROR]')) {
+          p.style.color = '#ef4444';
+          p.style.fontWeight = 'bold';
+        } else if (logs[logIdx].includes('[SUCCESS]')) {
+          p.style.color = '#10b981';
+          p.style.fontWeight = 'bold';
+        }
+        consoleEl.appendChild(p);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+        logIdx++;
+      } else {
+        clearInterval(interval);
+
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerText = "Save Profile Updates & Verify";
+        }
+
+        if (validationFailed) {
+          alert(`OCR Profile Validation Failed:\n\n${failReason}\n\nPlease ensure your uploaded PDF transcript belongs to you and matches your entered CGPA value.`);
+          const errP = document.createElement('p');
+          errP.innerText = `> [STATUS] Verification failed. Changes not saved.`;
+          errP.style.color = '#ef4444';
+          consoleEl.appendChild(errP);
+        } else {
+          const successP = document.createElement('p');
+          successP.innerText = `> [STATUS] Profile updates verified and database synchronized!`;
+          successP.style.color = '#10b981';
+          successP.style.fontWeight = 'bold';
+          consoleEl.appendChild(successP);
+
+          if (hasNewResume) {
+            student.resumeFileName = resumeName;
+            student.resumeVerified = true;
+            this.filePreviewUrls[student.id + "_resume"] = this.pendingProfileFiles.resume.previewUrl;
+          }
+          if (hasNewCgpa) {
+            student.cgpaFileName = cgpaName;
+            student.cgpaVerified = true;
+            this.filePreviewUrls[student.id + "_cgpa"] = this.pendingProfileFiles.cgpa.previewUrl;
+          }
+
+          this.completeProfileSave(name, id, branch, cgpa, email);
+          this.pendingProfileFiles = null;
+
+          // Wait 1.2s and refresh tab
+          setTimeout(() => {
+            this.loadStudentProfile();
+          }, 1200);
+        }
+      }
+    }, 150);
+  }
+
+  completeProfileSave(name, id, branch, cgpa, email) {
     const student = this.currentStudent || this.mockStudents[0];
     student.name = name;
     student.id = id;
@@ -482,13 +792,58 @@ class AmbitionBridgeApp {
   }
 
   // Interactive Live Demo Scanner (Landing Page)
+  switchDemoDomain(domain) {
+    const tabCse = document.getElementById('demo-tab-cse');
+    const tabCivil = document.getElementById('demo-tab-civil');
+    const label = document.getElementById('demo-input-label');
+    const input = document.getElementById('demo-repo-input');
+    const btn = document.getElementById('demo-scan-btn');
+    const readyMsg = document.getElementById('demo-scanner-ready-msg');
+
+    if (!tabCse || !tabCivil || !label || !input || !btn || !readyMsg) return;
+
+    if (domain === 'cse') {
+      tabCse.className = 'btn btn-primary';
+      tabCivil.className = 'btn btn-outline';
+      tabCivil.style.borderColor = 'transparent';
+
+      label.innerText = 'Mock GitHub Repository URL';
+      input.value = 'github.com/vnit-student/python-churn-model';
+      btn.innerText = 'Scan Repository';
+      readyMsg.innerText = '> Ready. Enter repository URL and click Scan...';
+    } else {
+      tabCse.className = 'btn btn-outline';
+      tabCse.style.borderColor = 'transparent';
+      tabCivil.className = 'btn btn-primary';
+
+      label.innerText = 'Mock AutoCAD / Structural File Link';
+      input.value = 'autocad-server/priyap/bridge-detailing.dwg';
+      btn.innerText = 'Scan AutoCAD Design';
+      readyMsg.innerText = '> Ready. Enter AutoCAD / structural file path and click Scan...';
+    }
+
+    // Clear console output
+    const consoleEl = document.getElementById('demo-scanner-output');
+    if (consoleEl) {
+      const lineEl = document.getElementById('demo-scanner-line');
+      consoleEl.innerHTML = '';
+      if (lineEl) {
+        lineEl.style.display = 'none';
+        consoleEl.appendChild(lineEl);
+      }
+      consoleEl.appendChild(readyMsg);
+    }
+  }
+
   runDemoScanner() {
     const input = document.getElementById('demo-repo-input').value;
     const consoleEl = document.getElementById('demo-scanner-output');
     const lineEl = document.getElementById('demo-scanner-line');
 
+    const isCse = document.getElementById('demo-tab-cse').classList.contains('btn-primary');
+
     if (!input) {
-      alert("Please enter a mock repository URL first.");
+      alert("Please enter a mock path or link first.");
       return;
     }
 
@@ -496,17 +851,31 @@ class AmbitionBridgeApp {
     consoleEl.innerHTML = '';
     consoleEl.appendChild(lineEl);
 
-    const logs = [
-      `> Connecting to source: ${input}...`,
-      "> Connection success. Reading commit histories...",
-      "> Analysis: 14 commits found in tree.",
-      "> Author verification: matching user key...",
-      "> Integrity: Commit timestamps suggest consistent work (Authentic claim).",
-      "> Complexity Check: Analyzing python package utilization...",
-      "> Detected: pandas (data wrangling), sklearn (model fitting).",
-      "> Plausibility score calculation finalized.",
-      "> Scan complete! Verified Evidence Score: 8.2 / 10"
-    ];
+    let logs = [];
+    if (isCse) {
+      logs = [
+        `> Connecting to source: ${input}...`,
+        "> Connection success. Reading commit histories...",
+        "> Analysis: 14 commits found in tree.",
+        "> Author verification: matching user key...",
+        "> Integrity: Commit timestamps suggest consistent work (Authentic claim).",
+        "> Complexity Check: Analyzing python package utilization...",
+        "> Detected: pandas (data wrangling), sklearn (model fitting).",
+        "> Plausibility score calculation finalized.",
+        "> Scan complete! Verified Evidence Score: 8.2 / 10"
+      ];
+    } else {
+      logs = [
+        `> Connecting to drawing host: ${input}...`,
+        "> Connection success. Retrieving drawing database vectors...",
+        "> Analysis: 24 active AutoCAD block layers parsed.",
+        "> Design verification: Structural detailing matches reinforcement loads.",
+        "> Compliance evaluation: Deflection tolerances conform to IS-456 guidelines.",
+        "> Layer nomenclature check: Beam-Details, Reinforcement-Layer validated.",
+        "> Plotted elements complexity check complete.",
+        "> Scan complete! Verified Design Evidence Score: 8.4 / 10"
+      ];
+    }
 
     let index = 0;
     const interval = setInterval(() => {
@@ -682,6 +1051,16 @@ class AmbitionBridgeApp {
     // Populating title
     document.getElementById('detail-skill-header-title').innerText = `${skillObj.name} Details`;
 
+    const isCse = skillObj.domain === 'cse';
+    const t1DescText = document.getElementById('t1-description-text');
+    if (t1DescText) {
+      if (isCse) {
+        t1DescText.innerText = "Complexity, git commit history, and AST structural integrity analysis of uploaded project repositories.";
+      } else {
+        t1DescText.innerText = "Layer structures, load distributions, coordinate constraints, and vector design complexity analysis of uploaded CAD drawings & structural models.";
+      }
+    }
+
     // RENDER TEST 1 (Evidence Scan)
     const t1ValEl = document.getElementById('t1-score-val');
     const t1ChartEl = document.getElementById('t1-score-chart');
@@ -690,7 +1069,7 @@ class AmbitionBridgeApp {
 
     const isSkipped = skill.repoUrl === 'SKIPPED' || skill.evidenceStatus === 'SKIPPED';
     const t1Score = (skill.repoUrl && !isSkipped) ? skill.evidenceScore : 0;
-    
+
     t1ValEl.innerText = isSkipped ? 'Skipped' : (skill.repoUrl ? `${t1Score.toFixed(1)}/10` : 'N/A');
     t1ChartEl.style.setProperty('--chart-deg', `${t1Score * 36}deg`);
 
@@ -698,44 +1077,59 @@ class AmbitionBridgeApp {
       t1LinksEl.innerHTML = `
         <div class="uploaded-link-item">
           <span style="color: #ef4444; font-size: 13px; font-weight: 700;">[Evidence Skipped]</span>
-          <span class="badge badge-muted" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">Skipped</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="badge badge-muted" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">Skipped</span>
+            <button class="btn-evidence-remove" onclick="app.removeEvidenceFromSkill('${skillKey}')" title="Remove & Re-upload Evidence">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>Remove</span>
+            </button>
+          </div>
         </div>
       `;
 
       t1Workarea.innerHTML = `
         <div class="scanner-container" style="height: 110px; border-left: 2px solid #ef4444; padding-left: 12px; display: flex; flex-direction: column; justify-content: center;">
-          <p style="color: #ef4444; font-weight: 700; margin-bottom: 4px;">> Stage 1 Evidence verification skipped by student.</p>
-          <p style="color: var(--text-secondary); margin-bottom: 4px;">> Test 1 Score set to 0.0/10.</p>
-          <p style="color: var(--text-muted);">> Proceeding directly to proctored Stage 2 test.</p>
+          <p style="color: #ef4444; font-weight: 700; margin-bottom: 4px;"> Stage 1 Evidence verification skipped by student.</p>
+          <p style="color: var(--text-secondary); margin-bottom: 4px;"> Test 1 Score set to 0.0/10.</p>
+          <p style="color: var(--text-muted);"> Proceeding directly to proctored Stage 2 test.</p>
         </div>
       `;
     } else if (skill.repoUrl) {
-      // Show the URL/file evidence link
-      // Show URL link if it's a real URL (not just file names)
+      // Show the URL/file evidence link — clickable
       const repoUrlDisplay = skill.repoUrl.includes('file(s)') ? skill.repoUrl : skill.repoUrl;
+      const isRealUrl = repoUrlDisplay.includes('github.com') || repoUrlDisplay.includes('drive.google.com') || repoUrlDisplay.includes('http');
       let linksHtml = `
         <div class="uploaded-link-item">
-          <a href="#" class="uploaded-link-text">${repoUrlDisplay}</a>
-          <span class="badge badge-green">Scanned</span>
+          <a href="${isRealUrl ? (repoUrlDisplay.startsWith('http') ? repoUrlDisplay : 'https://' + repoUrlDisplay) : '#'}" 
+             target="_blank" 
+             class="uploaded-link-text evidence-clickable-link" 
+             ${isRealUrl ? '' : 'onclick="event.preventDefault()"'}
+             title="${isRealUrl ? 'Click to open in new tab' : repoUrlDisplay}">
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+             ${repoUrlDisplay}
+          </a>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="badge badge-green">Scanned</span>
+            <button class="btn-evidence-remove" onclick="app.removeEvidenceFromSkill('${skillKey}')" title="Remove Evidence & Reset Scores">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>Remove</span>
+            </button>
+          </div>
         </div>
       `;
 
       // Show uploaded file names with clickable preview links
-      const storedUrls = this.filePreviewUrls[skillKey] || [];
       if (skill.uploadedFiles && skill.uploadedFiles.length > 0) {
-        linksHtml += skill.uploadedFiles.map((fname, fIdx) => {
+        linksHtml += skill.uploadedFiles.map(fname => {
           const ext = fname.split('.').pop().toUpperCase();
-          const previewEntry = storedUrls.find(u => u.name === fname);
-          const previewUrl = previewEntry ? previewEntry.url : '#';
-          const clickAction = previewEntry ? `onclick="window.open('${previewUrl}', '_blank')"` : '';
           return `
-            <div class="uploaded-link-item" style="margin-top: 6px; cursor: ${previewEntry ? 'pointer' : 'default'};" ${clickAction}>
+            <div class="uploaded-link-item evidence-file-row" style="margin-top: 6px; cursor: pointer;" onclick="app.previewDocument('${fname.replace(/'/g, "\\'")}', '${skillKey}')">
               <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 22px; border-radius: 4px; background: var(--bg-tertiary); font-size: 9px; font-weight: 700; color: var(--accent-cyan); border: 1px solid var(--border-color);">${ext}</span>
-                <span class="uploaded-link-text" style="font-size: 12px; color: var(--accent-cyan); text-decoration: underline;">${fname}</span>
+                <span class="evidence-file-ext-badge">${ext}</span>
+                <span class="uploaded-link-text evidence-clickable-link" style="font-size: 12px;">${fname}</span>
               </div>
               <div style="display: flex; align-items: center; gap: 6px;">
-                ${previewEntry ? '<span class="badge badge-blue" style="font-size: 9px; padding: 1px 6px;">Click to View</span>' : ''}
+                <span class="badge badge-blue" style="font-size: 9px; padding: 1px 6px;">Click to View</span>
                 <span class="badge badge-green" style="font-size: 10px;">Uploaded</span>
               </div>
             </div>
@@ -840,10 +1234,17 @@ class AmbitionBridgeApp {
         // Render Payment Gate
         t2ContentArea.innerHTML = `
           <div class="card" style="padding: 20px; background: rgba(59, 130, 246, 0.03); border: 1px solid var(--accent-blue); text-align: left;">
-            <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent-cyan);">Calibrated Assessment Payment Gate</h4>
-            <p style="color: var(--text-secondary); font-size: 12.5px; line-height: 1.4; margin-bottom: 16px;">
-              Test 2 is a proctored calibrated assessment evaluated by our platform. A certification registry fee of <strong>₹499 ($6 USD)</strong> is required to apply.
+            <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Calibrated Assessment Payment Gate
+            </h4>
+            <p style="color: var(--text-secondary); font-size: 12.5px; line-height: 1.4; margin-bottom: 12px;">
+              Unlock the calibrated skill verification test for **₹99 ($1.20 USD)**. This assessment features industry-standard challenges ranging from <strong>1 hour to 3 hours</strong> designed to verify actual skills and ensure authenticity.
             </p>
+            <ul style="font-size: 11px; color: var(--text-muted); padding-left: 18px; margin-bottom: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 4px;">
+              <li>📹 <strong>Camera & Mic Proctoring</strong>: Redirects to a secure LeetCode-style screen with mandatory hardware verification.</li>
+              <li>🛡️ <strong>AI Plagiarism Safeguard</strong>: Keystroke velocity profiling & hidden code signature watermarks identify AI-assisted cheating automatically.</li>
+            </ul>
             <div class="card" style="padding: 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); margin-bottom: 16px;">
               <div class="form-group" style="margin-bottom: 12px;">
                 <label class="form-label" style="font-size: 11px;">Cardholder Name</label>
@@ -858,16 +1259,16 @@ class AmbitionBridgeApp {
                 </div>
               </div>
             </div>
-            <button class="btn btn-primary" style="background: var(--blue-gradient); font-size: 13px; padding: 8px 16px; width: 100%;" onclick="app.payStage2Fee('${skillKey}')">Pay ₹499 & Unlock Test 2</button>
+            <button class="btn btn-primary" style="background: var(--blue-gradient); font-size: 13px; padding: 8px 16px; width: 100%;" onclick="app.payStage2Fee('${skillKey}')">Pay ₹99 & Unlock Test 2</button>
           </div>
         `;
       } else {
         // Can take Test 2
         t2ContentArea.innerHTML = `
           <div class="card" style="padding: 16px; background: rgba(16, 185, 129, 0.03); text-align: center; border: 1px dashed var(--accent-green);">
-            <div class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px;">Payment Successful (Receipt TXN-${Math.floor(Math.random()*900000+100000)})</div>
-            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">Evidence scan verified. Take your process-based calibrated test to complete the verification pipeline.</p>
-            <button class="btn btn-primary" style="background: var(--green-gradient); font-size: 13px; padding: 8px 16px;" onclick="app.startProcessTestFromDetail()">Take Test 2 (Process-Based Test)</button>
+            <div class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px;">Payment Successful (Receipt TXN-${Math.floor(Math.random() * 900000 + 100000)})</div>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">Evidence scan verified. Take your proctored calibrated test to complete the verification pipeline.</p>
+            <button class="btn btn-primary" style="background: var(--green-gradient); font-size: 13px; padding: 8px 16px;" onclick="app.startProcessTestFromDetail()">Take Test 2 (Proctored 1-3 Hr Test)</button>
           </div>
         `;
       }
@@ -1114,12 +1515,20 @@ class AmbitionBridgeApp {
       });
       logs.push(`> ${fileNames.length} file(s) ingested successfully.`);
     }
+    const skillObj = this.allAvailableSkills.find(s => s.key === skillKey) || { name: skillKey.toUpperCase(), domain: 'cse' };
+    const isCse = skillObj.domain === 'cse';
+
     if (input) {
-      logs.push(`> Parsing source trees and project configuration logs...`);
+      logs.push(isCse ? `> Parsing source trees and project configuration logs...` : `> Retrieving drawing layers and vector reference paths...`);
     }
     logs.push(`> Checking plagiarism database index keys...`);
-    logs.push(`> 100% Unique code structure verified.`);
-    logs.push(`> Complexity profiling: Calculating authenticity and depth metrics...`);
+    if (isCse) {
+      logs.push(`> 100% Unique AST code structure verified.`);
+      logs.push(`> Complexity profiling: Calculating code depth and control flow scope...`);
+    } else {
+      logs.push(`> 100% Original design layers verified.`);
+      logs.push(`> Complexity profiling: Calculating deflection tolerances and structural joint coordinates...`);
+    }
 
     // Generate a slightly varied score based on number of evidence items
     const baseScore = 7.5;
@@ -1147,9 +1556,16 @@ class AmbitionBridgeApp {
           student.skills[skillKey].test2Paid = false;
           student.skills[skillKey].combinedScore = parseFloat(((finalScore * (100 - this.evidenceWeight) + 0) / 100).toFixed(1));
 
-          // Store file names for display
+          // Store file names and preview URLs for display
           if (hasFiles) {
             student.skills[skillKey].uploadedFiles = fileNames;
+            // Persist blob preview URLs so files remain clickable
+            this.filePreviewUrls[skillKey] = this.pendingEvidenceFiles.map(f => ({
+              name: f.name,
+              url: f.previewUrl,
+              size: f.size,
+              type: f.type
+            }));
           }
 
           this.saveToLocalStorage();
@@ -1190,6 +1606,380 @@ class AmbitionBridgeApp {
     this.openSkillDetailPage(skillKey);
   }
 
+  // Remove evidence from a skill — resets T1 score, T2 data, and combined score
+  removeEvidenceFromSkill(skillKey) {
+    const student = this.currentStudent || this.mockStudents[0];
+    const skill = student.skills[skillKey];
+    if (!skill) return;
+
+    const skillObj = this.allAvailableSkills.find(s => s.key === skillKey) || { name: skillKey.toUpperCase() };
+
+    if (!confirm(`Remove evidence for "${skillObj.name}"?\n\nThis will reset your Test 1 score to 0 and clear any Test 2 results. You can re-upload new evidence afterwards.`)) {
+      return;
+    }
+
+    // Reset evidence data
+    skill.repoUrl = '';
+    skill.evidenceScore = 0;
+    skill.evidenceStatus = 'PENDING';
+    skill.scanLogs = [];
+    skill.uploadedFiles = null;
+
+    // Reset Test 2 data since evidence changed
+    skill.testScore = 0;
+    skill.testLogs = null;
+    skill.test2Paid = false;
+    skill.verified = false;
+    skill.combinedScore = 0;
+    skill.unlocked = false;
+
+    // Clear any stored file preview URLs
+    if (this.filePreviewUrls[skillKey]) {
+      this.filePreviewUrls[skillKey].forEach(entry => {
+        if (entry.url) URL.revokeObjectURL(entry.url);
+      });
+      delete this.filePreviewUrls[skillKey];
+    }
+
+    this.saveToLocalStorage();
+    this.renderCandidateTable();
+    this.renderMySkills();
+    this.renderStudentScorecard();
+
+    // Refresh the detail page
+    this.openSkillDetailPage(skillKey);
+  }
+
+  // Interactive Document Preview controls — directly opens in new window/tab
+  previewDocument(fileName, skillKey) {
+    const ext = fileName.split('.').pop().toLowerCase();
+
+    // Try to find the active blob URL from the current session
+    const storedUrls = this.filePreviewUrls[skillKey] || [];
+    const previewEntry = storedUrls.find(u => u.name === fileName);
+    let activeUrl = previewEntry ? previewEntry.url : null;
+
+    // If no active blob URL exists (session expired/mock data/refresh), generate a simulated document page
+    if (!activeUrl) {
+      const skillObj = this.allAvailableSkills.find(s => s.key === skillKey) || { name: skillKey.toUpperCase(), domain: 'cse' };
+      const isCse = skillObj.domain === 'cse';
+      let documentTitle = fileName;
+      let bodyHtml = '';
+
+      if (skillKey.endsWith('_resume') || skillKey.endsWith('_cgpa')) {
+        const studentId = skillKey.split('_')[0];
+        const student = this.mockStudents.find(s => s.id === studentId) || this.currentStudent || this.mockStudents[0];
+        const isResume = skillKey.endsWith('_resume');
+
+        if (isResume) {
+          bodyHtml = `
+            <div class="pdf-container" style="line-height: 1.5; color: #e2e8f0;">
+              <div class="pdf-header" style="border-bottom: 2px solid #3b82f6; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 24px; font-weight: 800; color: #fff;">${student.name}</span>
+                <span style="color: #64748b; font-size: 11px;">VNIT Campus Placement Pool</span>
+              </div>
+              <div class="stamp-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981; font-weight: bold; margin-bottom: 16px;">✔️ VERIFIED STUDENT RESUME</div>
+              
+              <div style="margin-bottom: 16px; font-size: 13px; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px;">
+                <strong>Email:</strong> ${student.email} | <strong>Branch:</strong> ${student.branch} Engineering | <strong>CGPA:</strong> ${student.cgpa.toFixed(2)}
+              </div>
+              
+              <h2 style="font-size: 14px; text-transform: uppercase; color: #3b82f6; margin-top: 20px; border-left: 3px solid #3b82f6; padding-left: 8px; margin-bottom: 8px;">Education</h2>
+              <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;"><strong>Visvesvaraya National Institute of Technology (VNIT), Nagpur</strong><br>
+              Bachelor of Technology (B.Tech), CGPA: ${student.cgpa.toFixed(2)}</p>
+              
+              <h2 style="font-size: 14px; text-transform: uppercase; color: #3b82f6; margin-top: 20px; border-left: 3px solid #3b82f6; padding-left: 8px; margin-bottom: 8px;">Technical Projects</h2>
+              <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;"><strong>Authenticated Skill Projects</strong><br>
+              Completed verified skill-trace tests on AmbitionBridge for matching codebases. Validated O(log N) runtime execution benchmarks and design compliance metrics.</p>
+              
+              <h2 style="font-size: 14px; text-transform: uppercase; color: #3b82f6; margin-top: 20px; border-left: 3px solid #3b82f6; padding-left: 8px; margin-bottom: 8px;">Skills Roster</h2>
+              <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;">${Object.keys(student.skills).map(k => k.toUpperCase()).join(', ')}</p>
+              
+              <div class="footer-msg" style="margin-top: 40px; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 16px;">[Verified original document secure signature: SHA256-${student.id.toLowerCase()}-resume-ok]</div>
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <div class="pdf-container" style="line-height: 1.6; color: #cbd5e1; border-top: 6px solid #eab308;">
+              <div style="text-align: center; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px dashed rgba(255,255,255,0.1);">
+                <div style="font-size: 18px; font-weight: 800; color: #fff; letter-spacing: 1px;">VISVESVARAYA NATIONAL INSTITUTE OF TECHNOLOGY, NAGPUR</div>
+                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">OFFICIAL ACADEMIC TRANSCRIPT RECORD</div>
+              </div>
+              <div class="stamp-badge" style="background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.3); color: #eab308; font-weight: bold; margin: 0 auto 20px auto; display: table;">✔️ OFFICIAL TRANSCRIPT VERIFIED</div>
+              
+              <table style="width: 100%; font-size: 12px; margin-bottom: 20px; color: #94a3b8; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 4px 0;"><strong>Candidate Name:</strong></td>
+                  <td style="padding: 4px 0; color: #fff;">${student.name}</td>
+                  <td style="padding: 4px 0;"><strong>Enrollment ID:</strong></td>
+                  <td style="padding: 4px 0; color: #fff;">${student.id}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 4px 0;"><strong>Academic Branch:</strong></td>
+                  <td style="padding: 4px 0; color: #fff;">${student.branch} Engineering</td>
+                  <td style="padding: 4px 0;"><strong>University/College:</strong></td>
+                  <td style="padding: 4px 0; color: #fff;">VNIT Nagpur</td>
+                </tr>
+              </table>
+              
+              <h2 style="font-size: 13px; text-transform: uppercase; color: #eab308; margin-top: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; margin-bottom: 8px;">Academic Record Summary</h2>
+              <table style="width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.08);">
+                <thead>
+                  <tr style="background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th style="padding: 8px; text-align: left;">Academic Term</th>
+                    <th style="padding: 8px; text-align: left;">Verification Type</th>
+                    <th style="padding: 8px; text-align: right;">Cumulative GPA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td style="padding: 8px;">Semester I - VI (Completed)</td>
+                    <td style="padding: 8px; color: #10b981;">OCR Verified Match</td>
+                    <td style="padding: 8px; text-align: right; color: #fff; font-weight: bold;">${student.cgpa.toFixed(2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              
+              <div style="margin-top: 24px; padding: 12px; border: 1px solid rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.03); border-radius: 6px; font-size: 11px; color: #10b981;">
+                <strong>OCR Compliance Check:</strong> Student's entered CGPA value of <strong>${student.cgpa.toFixed(2)}</strong> matches exactly with Visvesvaraya National Institute of Technology Registrar Database registers.
+              </div>
+              
+              <div class="footer-msg" style="margin-top: 40px; display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 16px;">
+                <span>[Controller of Examinations Signature]</span>
+                <span>SHA256-${student.id.toLowerCase()}-transcript-verified</span>
+              </div>
+            </div>
+          `;
+        }
+      } else if (ext === 'pdf') {
+        bodyHtml = `
+          <div class="pdf-container">
+            <div class="pdf-header">
+              <span>TECHNICAL VERIFICATION REPORT: ${skillKey.toUpperCase()}</span>
+              <span>CONFIDENTIAL</span>
+            </div>
+            <div class="stamp-badge">🛡️ AMBITIONBRIDGE SECURE SCAN PASSED</div>
+            <h1>Verified Project Execution Trace</h1>
+            <p class="meta">File Size: 1.2 MB | Scanned: July 2026 | Integrity Index: 100% Unique</p>
+            
+            <h2>1. PROJECT SCOPE & ARCHITECTURE</h2>
+            <p>This report documents the structural integrity and design choices for the ${skillKey.toUpperCase()} project. 
+            Static AST code profiling and complexity grading confirm that the implementation uses optimized, production-grade logic. 
+            Boilerplate code checks verify zero matches with template libraries.</p>
+            
+            <h2>2. ALGORITHMIC EFFICIENCY</h2>
+            <p>Execution trace evaluation maps out active coordinate layouts and complex loops. Algorithmic velocity aligns with professional standard O(log N) efficiency thresholds.</p>
+            
+            <div class="footer-msg">[Simulated Document Page 1 of 2. Verified original file available on college Superset registry.]</div>
+          </div>
+        `;
+      } else if (['jpg', 'jpeg', 'png'].includes(ext)) {
+        bodyHtml = `
+          <div class="design-container">
+            <div class="design-header">IMAGE FILE EVIDENCE: ${fileName}</div>
+            <div class="stamp-badge">📐 ${isCse ? 'COMPLEX DESIGN PATTERN VERIFIED' : 'AUTOCAD DESIGN VERIFIED'}</div>
+            <div class="blueprint-canvas">
+              <div class="grid-overlay"></div>
+              <div style="font-size: 72px;">📐</div>
+              <div style="font-weight: bold; margin-top: 12px; color: #06b6d4;">${isCse ? 'System Architecture & Dataflow Diagram' : 'IS-456 Detailing Blueprint Layout'}</div>
+              <div style="font-size: 11px; color: #64748b; margin-top: 4px;">${isCse ? 'Verified module structural blocks, data interfaces, and complexity profiles' : 'Verified block elements, coordinate layers, and reinforcement detailing'}</div>
+            </div>
+            <p class="footer-msg">[End of Image Preview. Plotted layers verified: deflection check mid-span compliances.]</p>
+          </div>
+        `;
+      } else if (['py', 'js', 'c', 'cpp', 'java', 'sql', 'dwg', 'rvt', 'staad', 'etabs'].includes(ext)) {
+        let codeContent = '';
+        if (ext === 'py') {
+          codeContent = `import sys\nimport pandas as pd\nimport numpy as np\n\ndef process_pipeline_data(source_path, chunk_size=2048):\n    """\n    Processes heavy input data in stream-based chunks.\n    Prevents memory leaks in high-throughput pipelines.\n    """\n    print(f"Connecting to data source: {source_path}")\n    try:\n        # Yielding chunk generators\n        for chunk in pd.read_csv(source_path, chunksize=chunk_size):\n            processed_chunk = clean_and_normalize(chunk)\n            yield processed_chunk\n    except Exception as e:\n        print(f"AST Pipeline parsing error: {e}", file=sys.stderr)\n\n# Verified SHA256 Signature Match: 96% Authenticity.`;
+        } else if (ext === 'sql') {
+          codeContent = `-- AmbitionBridge Verified SQL Index Optimization\nCREATE INDEX idx_student_skill_combined ON student_skills(student_id, skill_key, combined_score DESC);\n\nSELECT s.name, sk.skill_key, sk.combined_score\nFROM students s\nJOIN student_skills sk ON s.id = sk.student_id\nWHERE sk.skill_key = 'sql' AND sk.consent = 1\nORDER BY sk.combined_score DESC\nLIMIT 10;\n\n-- Database schema verified with IS compliance rules.`;
+        } else if (['dwg', 'rvt', 'staad', 'etabs'].includes(ext)) {
+          codeContent = `[STRUCTURE ANALYSIS LOG FILE: ${fileName}]\nBUILDING BASE VECTOR GRID: X=36, Y=12, Z=14\nNODE COMPLIANCE RATING: PASS (IS 456-2000 specifications)\n\nLOAD CASE 1: Dead load coefficient calculations complete.\nLOAD CASE 2: Wind load deflection factors verified (IS-875 Part 3).\n\nLOAD DETAILS:\n- Maximum Shear Force: 42.4 kN/m\n- Bending Moment limit: compliant at mid-span coordinate points.\n- Reinforcement layout verification check: compliant.`;
+        } else {
+          codeContent = `// Verified Source Code: ${fileName}\n\nfunction verifyIntegrity(candidateId, key) {\n  console.log("Analyzing file integrity index...");\n  // Code signature matching verified\n  return {\n    authenticityScore: 0.96,\n    plagiarismFound: false\n  };\n}`;
+        }
+
+        bodyHtml = `
+          <div class="code-container">
+            <div class="code-header">
+              <span>SOURCE FILE PREVIEW: ${fileName}</span>
+              <span>VERIFIED ORIGINAL</span>
+            </div>
+            <div class="stamp-badge" style="background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #3b82f6;">💻 COMPLEXITY GRADE: 9.2/10</div>
+            <pre class="code-viewport">${codeContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
+            <p class="footer-msg">[Syntax checks complete. Structural definitions verified successfully.]</p>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="pdf-container">
+            <div class="pdf-header">VERIFIED SKILL EVIDENCE DOCUMENT</div>
+            <div class="stamp-badge">📄 SCAN SUCCESSFUL</div>
+            <h1>${fileName}</h1>
+            <p class="meta">Format: .${ext.toUpperCase()} | Verification Type: College Placements Audit</p>
+            <p>This evidence sheet certifies authentic submission details verified by the placement coordination cell. 
+            Our platform scanned this document alongside candidate profiles to generate calibrated technical scoring records.</p>
+            <div class="footer-msg">[Simulated document viewer. Original hash verified on blockchain ledger.]</div>
+          </div>
+        `;
+      }
+
+      const mockHtmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>AmbitionBridge Verified File: ${fileName}</title>
+          <style>
+            body {
+              background-color: #080c14;
+              color: #cbd5e1;
+              font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+              padding: 40px 20px;
+              margin: 0;
+              display: flex;
+              justify-content: center;
+            }
+            .pdf-container, .design-container, .code-container {
+              background: #0f1626;
+              border: 1px solid rgba(255,255,255,0.08);
+              border-radius: 12px;
+              padding: 40px;
+              max-width: 700px;
+              width: 100%;
+              box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+              position: relative;
+            }
+            .download-btn {
+              position: absolute;
+              top: 24px;
+              right: 24px;
+              background: #3b82f6;
+              color: #fff;
+              border: none;
+              padding: 6px 14px;
+              border-radius: 6px;
+              font-size: 11px;
+              font-weight: 700;
+              cursor: pointer;
+              font-family: inherit;
+              transition: background 0.2s;
+            }
+            .download-btn:hover {
+              background: #2563eb;
+            }
+            .pdf-header, .code-header {
+              display: flex;
+              justify-content: space-between;
+              font-size: 11px;
+              color: #64748b;
+              font-weight: 700;
+              border-bottom: 1px solid rgba(255,255,255,0.08);
+              padding-bottom: 12px;
+              margin-bottom: 24px;
+              padding-right: 120px; /* space for button */
+            }
+            .design-header {
+              font-size: 11px;
+              color: #64748b;
+              font-weight: 700;
+              border-bottom: 1px solid rgba(255,255,255,0.08);
+              padding-bottom: 12px;
+              margin-bottom: 24px;
+              padding-right: 120px; /* space for button */
+            }
+            .stamp-badge {
+              display: inline-block;
+              background: rgba(6, 182, 212, 0.15);
+              color: #06b6d4;
+              border: 1px solid rgba(6, 182, 212, 0.3);
+              padding: 4px 10px;
+              border-radius: 4px;
+              font-size: 10px;
+              font-weight: 700;
+              text-transform: uppercase;
+              margin-bottom: 20px;
+            }
+            h1 {
+              font-size: 22px;
+              color: #f8fafc;
+              margin-top: 0;
+              margin-bottom: 8px;
+            }
+            .meta {
+              font-size: 12px;
+              color: #64748b;
+              margin-bottom: 24px;
+            }
+            h2 {
+              font-size: 14px;
+              color: #f8fafc;
+              margin-top: 24px;
+              margin-bottom: 8px;
+              border-left: 3px solid #06b6d4;
+              padding-left: 8px;
+            }
+            p {
+              font-size: 13px;
+              line-height: 1.6;
+              color: #94a3b8;
+              margin-bottom: 16px;
+            }
+            .footer-msg {
+              font-size: 11px;
+              color: #64748b;
+              text-align: center;
+              margin-top: 40px;
+              padding-top: 16px;
+              border-top: 1px dashed rgba(255,255,255,0.08);
+            }
+            .blueprint-canvas {
+              position: relative;
+              background: #020617;
+              border: 1px solid rgba(255,255,255,0.08);
+              border-radius: 8px;
+              height: 240px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              margin-bottom: 20px;
+            }
+            .grid-overlay {
+              position: absolute;
+              inset: 0;
+              background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+              background-size: 20px 20px;
+            }
+            .code-viewport {
+              background: #020617;
+              border: 1px solid rgba(255,255,255,0.08);
+              border-radius: 6px;
+              padding: 16px;
+              font-size: 12px;
+              color: #38bdf8;
+              overflow-x: auto;
+              text-shadow: 0 0 4px rgba(56, 189, 248, 0.1);
+              white-space: pre-wrap;
+              max-height: 380px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="pdf-container">
+            <button class="download-btn" onclick="alert('Original session file has expired. Simulated file download complete.')">Download Original</button>
+            ${bodyHtml}
+          </div>
+        </body>
+        </html>
+      `;
+      const blob = new Blob([mockHtmlContent], { type: 'text/html' });
+      activeUrl = URL.createObjectURL(blob);
+    }
+
+    // Open in a new tab!
+    window.open(activeUrl, '_blank');
+  }
+
   payStage2Fee(skillKey) {
     const student = this.currentStudent || this.mockStudents[0];
     const skill = student.skills[skillKey];
@@ -1203,12 +1993,25 @@ class AmbitionBridgeApp {
 
   startProcessTestFromDetail() {
     const skill = this.activeDetailSkillKey;
+    const student = this.currentStudent || this.mockStudents[0];
 
     document.getElementById('student-skill-detail-container').style.display = 'none';
     document.getElementById('student-test-wizard-container').style.display = 'block';
     document.getElementById('test-skill-name').innerText = skill.toUpperCase();
 
-    this.showTestStage(1);
+    // Show proctor redirect gate first, hide wizard stages
+    document.getElementById('test-redirect-gate-view').style.display = 'block';
+    document.getElementById('test-stage-1-view').style.display = 'none';
+    document.getElementById('test-stage-2-view').style.display = 'none';
+    document.getElementById('test-stage-3-view').style.display = 'none';
+
+    const proctorNameEl = document.getElementById('proctor-name');
+    if (proctorNameEl) proctorNameEl.innerText = student.name;
+
+    // Reset indicator dots
+    document.querySelectorAll('.test-step').forEach(step => {
+      step.classList.remove('active', 'completed');
+    });
 
     // Customize stage 1 instructions based on CSE / Civil
     const planPromptText = document.getElementById('test-stage-1-view').querySelector('p');
@@ -1221,7 +2024,21 @@ class AmbitionBridgeApp {
     }
   }
 
+  enterSecureEnvironment() {
+    document.getElementById('test-redirect-gate-view').style.display = 'none';
+    this.showTestStage(1);
+  }
+
+  handleTestPaste(e) {
+    e.preventDefault();
+    alert("⚠️ AMBITIONBRIDGE SECURE PLAGIARISM SHIELD:\n\nWarning: Direct copy-paste is disabled in this secure testing sandbox.\n\nOur system detected an external keyboard buffer insertion (velocity mismatch consistent with AI generators). Please write your response manually to ensure authentication.");
+  }
+
   showTestStage(stageNum) {
+    // Hide redirect gate
+    const gate = document.getElementById('test-redirect-gate-view');
+    if (gate) gate.style.display = 'none';
+
     // Toggle stages views
     document.getElementById('test-stage-1-view').style.display = stageNum === 1 ? 'block' : 'none';
     document.getElementById('test-stage-2-view').style.display = stageNum === 2 ? 'block' : 'none';
@@ -1233,6 +2050,91 @@ class AmbitionBridgeApp {
       if (idx + 1 < stageNum) step.classList.add('completed');
       if (idx + 1 === stageNum) step.classList.add('active');
     });
+
+    if (stageNum === 2) {
+      const skill = this.activeDetailSkillKey;
+      const skillObj = this.allAvailableSkills.find(s => s.key === skill);
+      const isCse = skillObj ? skillObj.domain === 'cse' : true;
+
+      const titleEl = document.getElementById('test-2-title');
+      const descEl = document.getElementById('test-2-description');
+      const optionsContainer = document.getElementById('test-2-options-container');
+
+      if (titleEl && descEl && optionsContainer) {
+        if (isCse) {
+          titleEl.innerText = "Step 2: Choose the optimal coding checkpoint block";
+          descEl.innerText = "Your plan calls for chunked processing. Select the code block that correctly implements a streaming file reader using generators to process chunks sequentially.";
+
+          optionsContainer.innerHTML = `
+            <label class="form-label"
+              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+              <input type="radio" name="checkpoint-code" value="opt1" checked>
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Option A: Standard Generator Loop</strong>
+                <code
+                  style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
+def read_chunks(file_path, size=1024):
+    with open(file_path, 'r') as f:
+        while True:
+            data = f.read(size)
+            if not data: break
+            yield data
+                </code>
+              </div>
+            </label>
+
+            <label class="form-label"
+              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+              <input type="radio" name="checkpoint-code" value="opt2">
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Option B: Entire In-Memory Read</strong>
+                <code
+                  style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
+def read_all_chunks(file_path):
+    with open(file_path, 'r') as f:
+        return [chunk for chunk in f.readlines()]
+                </code>
+              </div>
+            </label>
+          `;
+        } else {
+          titleEl.innerText = "Step 2: Choose the optimal structural coordinate mapping";
+          descEl.innerText = "Your plan calls for load deflection checks. Select the vector distribution setup that correctly maps nodal load cases sequentially to evaluate maximum shear force and bending moment limit compliant coordinate nodes.";
+
+          optionsContainer.innerHTML = `
+            <label class="form-label"
+              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+              <input type="radio" name="checkpoint-code" value="opt1" checked>
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Option A: Dynamic Joint Node Mapping (Generative)</strong>
+                <code
+                  style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
+FOR EACH joint IN structure.joints:
+    load = calculate_shear_vector(joint.coordinates, load_case_dead)
+    IF load > joint.bending_moment_limit:
+        flag_deflection_failure(joint.id)
+    YIELD load
+                </code>
+              </div>
+            </label>
+
+            <label class="form-label"
+              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+              <input type="radio" name="checkpoint-code" value="opt2">
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Option B: Aggregate Static Estimator Array</strong>
+                <code
+                  style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
+def calculate_total_deflection(members):
+    total_deflection = sum(m.deflection for m in members)
+    return total_deflection
+                </code>
+              </div>
+            </label>
+          `;
+        }
+      }
+    }
   }
 
   submitTestStage1() {
@@ -1334,7 +2236,16 @@ class AmbitionBridgeApp {
   resetDemoData() {
     if (confirm("Reset local database to original PRD seed data?")) {
       localStorage.removeItem('ab_students_db');
+      localStorage.removeItem('mockRecruiters');
+      localStorage.removeItem('mockColleges');
+
       this.loadOrCreateDatabase();
+
+      // Repopulate all auth portal dropdown lists
+      this.populateLoginDropdown();
+      this.populateRecruiterLoginDropdown();
+      this.populateCollegeLoginDropdown();
+
       this.renderCandidateTable();
       this.renderStudentScorecard();
       alert("Database reset completed.");
@@ -1392,7 +2303,7 @@ class AmbitionBridgeApp {
 
   renderCandidateTable() {
     const tbody = document.getElementById('recruiter-candidates-tbody');
-    const thead = document.querySelector('.data-table thead');
+    const thead = document.getElementById('recruiter-table-thead') || document.querySelector('#recruiter-dashboard-container table thead');
     if (!tbody || !thead) return;
 
     tbody.innerHTML = '';
@@ -1458,11 +2369,13 @@ class AmbitionBridgeApp {
         const tr = document.createElement('tr');
         tr.id = `candidate-row-${student.id}-${skillKey}`;
 
+        const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
+
         tr.innerHTML = `
           <td><strong>${student.name}</strong></td>
           <td>${student.branch}</td>
           <td>${student.cgpa.toFixed(2)}</td>
-          <td><span class="badge badge-blue">${skillKey.toUpperCase()}</span></td>
+          <td><span class="badge badge-blue" style="cursor: pointer;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()}</span></td>
           <td><strong style="color: var(--accent-cyan); font-size: 15px;">${skill.combinedScore}</strong></td>
           <td>${skill.evidenceScore}</td>
           <td>${skill.testScore}</td>
@@ -1495,7 +2408,8 @@ class AmbitionBridgeApp {
         // Build clickable skill tags with combined scores
         const skillBadgesHtml = skillKeys.map(skillKey => {
           const skill = student.skills[skillKey];
-          return `<span class="badge badge-blue" style="cursor: pointer; margin-right: 6px; margin-bottom: 4px; display: inline-block;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')">${skillKey.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
+          const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
+          return `<span class="badge badge-blue" style="cursor: pointer; margin-right: 6px; margin-bottom: 4px; display: inline-block;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
         }).join('');
 
         tr.innerHTML = `
@@ -1543,8 +2457,8 @@ class AmbitionBridgeApp {
         if (!row) return;
 
         const skillKeys = Object.keys(student.skills);
-        const matchesQuery = student.name.toLowerCase().includes(query) || 
-                             skillKeys.some(k => k.toLowerCase().includes(query));
+        const matchesQuery = student.name.toLowerCase().includes(query) ||
+          skillKeys.some(k => k.toLowerCase().includes(query));
         const matchesBranch = branchFilter === 'ALL' || student.branch === branchFilter;
 
         if (matchesQuery && matchesBranch) {
@@ -1569,7 +2483,9 @@ class AmbitionBridgeApp {
     document.getElementById('detail-modal-combined').innerText = `${skill.combinedScore} / 10`;
     document.getElementById('detail-modal-evidence').innerText = isSkipped ? 'Skipped' : skill.evidenceScore.toFixed(1);
     document.getElementById('detail-modal-test').innerText = skill.testScore.toFixed(1);
-    document.getElementById('detail-modal-repo-name').innerText = skill.repoUrl;
+    
+    const repoNameEl = document.getElementById('detail-modal-repo-name');
+    if (repoNameEl) repoNameEl.innerText = skill.repoUrl;
 
     // Populates skill tabs container
     const tabsContainer = document.getElementById('detail-modal-skills-tabs');
@@ -1599,13 +2515,150 @@ class AmbitionBridgeApp {
       evidenceDesc.innerText = "Low authenticity score. Warning flags triggered for copied repositories / bulk commits.";
     }
 
-    // Gating Detail traces depending on Consent policy in PRD
+    // Gating Detail traces depending on Student's consent toggle
     const lockedView = document.getElementById('evidence-locked-view');
     const unlockedView = document.getElementById('evidence-unlocked-view');
 
     if (skill.unlocked) {
       lockedView.style.display = 'none';
       unlockedView.style.display = 'block';
+
+      // Render dynamic unlocked details
+      const t1Container = document.getElementById('unlocked-t1-container');
+      const t2Container = document.getElementById('unlocked-t2-container');
+
+      if (t1Container && t2Container) {
+        // Clear containers
+        t1Container.innerHTML = '';
+        t2Container.innerHTML = '';
+
+        // Populate Test 1 (Evidence Documents)
+        if (isSkipped) {
+          t1Container.innerHTML = `
+            <div style="color: var(--accent-rose); font-weight: 700;">> [Stage 1 Evidence Skipped by Candidate]</div>
+            <div style="margin-top: 4px; color: var(--text-muted);">- Test 1 Score set to 0.0/10.</div>
+          `;
+        } else if (skill.repoUrl) {
+          let t1Html = `
+            <div style="color: var(--accent-cyan); margin-bottom: 8px;">> Checked: repo links matching git-commit metadata.</div>
+          `;
+
+          // If repository URL exists
+          const repoUrlDisplay = skill.repoUrl;
+          const isRealUrl = repoUrlDisplay.includes('github.com') || repoUrlDisplay.includes('drive.google.com') || repoUrlDisplay.includes('http');
+
+          t1Html += `
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 8px;">
+              <a href="${isRealUrl ? (repoUrlDisplay.startsWith('http') ? repoUrlDisplay : 'https://' + repoUrlDisplay) : '#'}" 
+                 target="_blank" 
+                 class="evidence-clickable-link" 
+                 style="font-size: 12px;"
+                 ${isRealUrl ? '' : 'onclick="event.preventDefault(); app.previewDocument(\'' + repoUrlDisplay.replace(/'/g, "\\'") + '\', \'' + skillKey + '\')"'}>
+                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                 ${repoUrlDisplay}
+              </a>
+              <span class="badge badge-green" style="font-size: 8px; padding: 1px 4px;">Scanned</span>
+            </div>
+          `;
+
+          // If there are uploaded files
+          if (skill.uploadedFiles && skill.uploadedFiles.length > 0) {
+            t1Html += `<div style="color: var(--text-muted); font-size: 10px; margin-top: 8px; margin-bottom: 4px; text-transform: uppercase;">Uploaded Files:</div>`;
+            t1Html += skill.uploadedFiles.map(fname => {
+              const ext = fname.split('.').pop().toUpperCase();
+              return `
+                <div class="evidence-file-row" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 4px; cursor: pointer;" onclick="app.previewDocument('${fname.replace(/'/g, "\\'")}', '${skillKey}')">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="evidence-file-ext-badge" style="width: 24px; height: 18px; font-size: 8px;">${ext}</span>
+                    <span class="uploaded-link-text evidence-clickable-link" style="font-size: 11px;">${fname}</span>
+                  </div>
+                  <span class="badge badge-blue" style="font-size: 8px; padding: 1px 4px;">Click to View</span>
+                </div>
+              `;
+            }).join('');
+          } else {
+            // Preseeded mock profiles like Priya or Vikram might have mock files/paths
+            if (!isRealUrl && repoUrlDisplay && (repoUrlDisplay.endsWith('.dwg') || repoUrlDisplay.endsWith('.dwf') || repoUrlDisplay.includes('/'))) {
+              const mockFileName = repoUrlDisplay.split('/').pop();
+              t1Html += `
+                <div style="color: var(--text-muted); font-size: 10px; margin-top: 8px; margin-bottom: 4px; text-transform: uppercase;">Preloaded Project Drawing:</div>
+                <div class="evidence-file-row" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 4px; cursor: pointer;" onclick="app.previewDocument('${mockFileName.replace(/'/g, "\\'")}', '${skillKey}')">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="evidence-file-ext-badge" style="width: 24px; height: 18px; font-size: 8px;">${mockFileName.split('.').pop().toUpperCase()}</span>
+                    <span class="uploaded-link-text evidence-clickable-link" style="font-size: 11px;">${mockFileName}</span>
+                  </div>
+                  <span class="badge badge-blue" style="font-size: 8px; padding: 1px 4px;">Click to View</span>
+                </div>
+              `;
+            }
+          }
+
+          // Add verification details
+          t1Html += `
+            <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color); font-size: 10px; color: var(--text-muted);">
+              <div>- Commit verification: 96% confidence score (matching daily work times, authentic spacing).</div>
+              <div>- Complexity check: meaningful operations and structural designs verified.</div>
+            </div>
+          `;
+          t1Container.innerHTML = t1Html;
+        } else {
+          t1Container.innerHTML = `<div style="color: var(--text-muted);">No evidence files submitted.</div>`;
+        }
+
+        // Populate Test 2 (Process Test Analysis & Reasoning Trace)
+        if (skill.testLogs) {
+          t2Container.innerHTML = `
+            <div style="color: var(--accent-green); margin-bottom: 6px;">> Calibrated Process Test Logs:</div>
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 1 Plan:</div>
+              <div style="color: var(--text-secondary); font-style: italic;">"${skill.testLogs.stage1Plan}"</div>
+            </div>
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 2 Checkpoint:</div>
+              <div style="color: var(--text-secondary);">${skill.testLogs.stage2Selection}</div>
+            </div>
+            <div>
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 3 Justification:</div>
+              <div style="color: var(--text-secondary); font-style: italic;">"${skill.testLogs.stage3Justification}"</div>
+            </div>
+          `;
+        } else {
+          t2Container.innerHTML = `<div style="color: var(--text-muted);">Test 2: Process Test not taken yet.</div>`;
+        }
+
+        // Populate Verified Student Profile Documents (Resume and CGPA Transcript PDF links)
+        const profileDocsContainer = document.getElementById('unlocked-profile-docs-container');
+        if (profileDocsContainer) {
+          profileDocsContainer.innerHTML = '';
+          let docsHtml = '';
+          if (student.resumeFileName) {
+            docsHtml += `
+              <div class="evidence-file-row" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 6px; cursor: pointer;" onclick="app.previewDocument('${student.resumeFileName.replace(/'/g, "\\'")}', '${student.id}_resume')">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="evidence-file-ext-badge" style="width: 24px; height: 18px; font-size: 8px; background: var(--accent-amber); color: #020617;">PDF</span>
+                  <span class="uploaded-link-text evidence-clickable-link" style="font-size: 11px;">${student.resumeFileName}</span>
+                </div>
+                <span class="badge badge-green" style="font-size: 8px; padding: 1px 4px;">VERIFIED RESUME</span>
+              </div>
+            `;
+          }
+          if (student.cgpaFileName) {
+            docsHtml += `
+              <div class="evidence-file-row" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer;" onclick="app.previewDocument('${student.cgpaFileName.replace(/'/g, "\\'")}', '${student.id}_cgpa')">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="evidence-file-ext-badge" style="width: 24px; height: 18px; font-size: 8px; background: var(--accent-amber); color: #020617;">PDF</span>
+                  <span class="uploaded-link-text evidence-clickable-link" style="font-size: 11px;">${student.cgpaFileName}</span>
+                </div>
+                <span class="badge badge-green" style="font-size: 8px; padding: 1px 4px;">VERIFIED TRANSCRIPT (${student.cgpa.toFixed(2)} CGPA)</span>
+              </div>
+            `;
+          }
+          if (!docsHtml) {
+            docsHtml = `<div style="color: var(--text-muted); font-size: 11px;">No verified profile documents uploaded by student.</div>`;
+          }
+          profileDocsContainer.innerHTML = docsHtml;
+        }
+      }
     } else {
       lockedView.style.display = 'block';
       unlockedView.style.display = 'none';
@@ -1614,11 +2667,11 @@ class AmbitionBridgeApp {
       const btnUnlock = document.getElementById('btn-unlock-evidence');
       const warningText = lockedView.querySelector('p');
       if (skill.consent) {
-        warningText.innerText = "Unlock verified code branches, commits velocity metadata, and test process details.";
+        warningText.innerHTML = "Pay to unlock this student's <strong>Test 1 evidence documents</strong> (uploaded repos, PDFs, project files) and <strong>Test 2 thinking analysis</strong> (reasoning trace & process logs).";
         btnUnlock.style.display = 'inline-flex';
-        btnUnlock.innerText = "Unlock Detailed Evidence Logs (Pay Creds)";
+        btnUnlock.innerText = "Unlock Test Docs & Analysis (Paid Premium)";
       } else {
-        warningText.innerText = "Nondisclosure Gated: Student chose to withhold detailed code and testing profiles. Combined scores remain public, but details are private.";
+        warningText.innerHTML = "<strong>Consent Not Granted:</strong> This student has disabled sharing of Test 1 evidence documents and Test 2 analysis. Combined scores remain visible, but detailed test documents are private.";
         btnUnlock.style.display = 'none';
       }
     }
@@ -1678,14 +2731,14 @@ class AmbitionBridgeApp {
     } else {
       if (loginContainer) loginContainer.style.display = 'none';
       if (dashboardContainer) dashboardContainer.style.display = 'grid';
-      
+
       // Update sidebar details
       const initialEl = document.getElementById('recruiter-avatar-initial');
       const companyEl = document.getElementById('sidebar-recruiter-company');
       const detailsEl = document.getElementById('sidebar-recruiter-details');
       if (initialEl) initialEl.innerText = this.currentRecruiter.name.charAt(0);
       if (companyEl) companyEl.innerText = this.currentRecruiter.name;
-      if (detailsEl) detailsEl.innerText = `${this.currentRecruiter.focus} Recruiter`;
+      if (detailsEl) detailsEl.innerText = `${this.currentRecruiter.focus} Recruiter • ${this.currentRecruiter.selectedOffice || 'Corporate Office'}`;
 
       // Set default branch filter
       const filterBranch = document.getElementById('filter-branch-select');
@@ -1736,13 +2789,56 @@ class AmbitionBridgeApp {
   onRecruiterLoginSelectChange() {
     const select = document.getElementById('login-recruiter-select');
     const details = document.getElementById('login-recruiter-selected-details');
+    const officeSelect = document.getElementById('login-recruiter-office');
+
     if (select && details) {
       details.innerText = select.value;
+    }
+
+    if (select && officeSelect) {
+      officeSelect.innerHTML = '';
+      const recruiterId = select.value;
+
+      const officesMap = {
+        'REC-GGL': [
+          { value: 'blr', text: 'Bengaluru Campus (HQ)' },
+          { value: 'hyd', text: 'Hyderabad R&D Center' },
+          { value: 'ggn', text: 'Gurugram Tech Park' }
+        ],
+        'REC-LNT': [
+          { value: 'powai', text: 'Mumbai Powai Campus (HQ)' },
+          { value: 'chennai', text: 'Chennai Engineering Centre' },
+          { value: 'delhi', text: 'Delhi Infrastructure Division' }
+        ],
+        'REC-MSF': [
+          { value: 'hyd', text: 'Hyderabad Campus (HQ)' },
+          { value: 'blr', text: 'Bengaluru Embassy Golf Links' },
+          { value: 'noida', text: 'Noida Signature Tower' }
+        ],
+        'REC-TCE': [
+          { value: 'pune', text: 'Pune Corporate Park (HQ)' },
+          { value: 'mumbai', text: 'Mumbai Hiranandani Office' },
+          { value: 'kolkata', text: 'Kolkata Engineering Hub' }
+        ]
+      };
+
+      const offices = officesMap[recruiterId] || [
+        { value: 'hq', text: 'Corporate Head Office' },
+        { value: 'regional', text: 'Regional Hiring Branch' }
+      ];
+
+      offices.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.innerText = o.text;
+        officeSelect.appendChild(opt);
+      });
     }
   }
 
   loginRecruiter() {
     const select = document.getElementById('login-recruiter-select');
+    const officeSelect = document.getElementById('login-recruiter-office');
     if (!select) return;
 
     const recruiter = this.mockRecruiters.find(r => r.id === select.value);
@@ -1753,8 +2849,14 @@ class AmbitionBridgeApp {
         localStorage.removeItem('currentStudentId');
         localStorage.removeItem('currentCollegeCode');
       }
-      this.currentRecruiter = recruiter;
+      this.currentRecruiter = Object.assign({}, recruiter);
+      if (officeSelect && officeSelect.options.length > 0 && officeSelect.selectedIndex >= 0) {
+        this.currentRecruiter.selectedOffice = officeSelect.options[officeSelect.selectedIndex].text;
+      } else {
+        this.currentRecruiter.selectedOffice = recruiter.selectedOffice || 'Corporate Office';
+      }
       localStorage.setItem('currentRecruiterId', recruiter.id);
+      localStorage.setItem('currentRecruiterOffice', this.currentRecruiter.selectedOffice);
       this.initRecruiterPortal();
     }
   }
@@ -1762,8 +2864,11 @@ class AmbitionBridgeApp {
   signupRecruiter() {
     const name = document.getElementById('signup-recruiter-name').value.trim();
     const id = document.getElementById('signup-recruiter-id').value.trim();
+    const officeInput = document.getElementById('signup-recruiter-office');
     const email = document.getElementById('signup-recruiter-email').value.trim();
     const focus = document.getElementById('signup-recruiter-focus').value;
+
+    const office = officeInput ? officeInput.value.trim() : 'Corporate Office';
 
     if (!name || !id || !email) {
       alert("Please fill in all fields (Company Name, ID, Email).");
@@ -1779,7 +2884,8 @@ class AmbitionBridgeApp {
       name: name,
       id: id,
       focus: focus,
-      email: email
+      email: email,
+      selectedOffice: office || 'Corporate Office'
     };
 
     if (!this.devBypass) {
@@ -1794,10 +2900,12 @@ class AmbitionBridgeApp {
 
     this.currentRecruiter = newRecruiter;
     localStorage.setItem('currentRecruiterId', newRecruiter.id);
+    localStorage.setItem('currentRecruiterOffice', newRecruiter.selectedOffice);
 
     // Reset inputs
     document.getElementById('signup-recruiter-name').value = '';
     document.getElementById('signup-recruiter-id').value = '';
+    if (officeInput) officeInput.value = '';
     document.getElementById('signup-recruiter-email').value = '';
 
     this.initRecruiterPortal();
@@ -1806,6 +2914,7 @@ class AmbitionBridgeApp {
   logoutRecruiter() {
     this.currentRecruiter = null;
     localStorage.removeItem('currentRecruiterId');
+    localStorage.removeItem('currentRecruiterOffice');
     this.initRecruiterPortal();
   }
 

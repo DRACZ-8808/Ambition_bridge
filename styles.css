@@ -1573,4 +1573,226 @@ input:checked + .slider-switch:before {
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
 }
 
+/* Evidence Remove Button */
+.btn-evidence-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  color: var(--accent-rose);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.btn-evidence-remove:hover {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.5);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15);
+}
+
+.btn-evidence-remove:active {
+  transform: translateY(0);
+}
+
+/* Clickable Evidence Links */
+.evidence-clickable-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-cyan) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.evidence-clickable-link:hover {
+  color: #22d3ee !important;
+  text-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+}
+
+/* Evidence File Row Hover */
+.evidence-file-row {
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.evidence-file-row:hover {
+  background: rgba(6, 182, 212, 0.06);
+}
+
+/* Evidence File Extension Badge */
+.evidence-file-ext-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+/* Consent Banner */
+.consent-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ================= PHONE RESPONSIVENESS OVERRIDES ================= */
+@media (max-width: 768px) {
+  /* Header & Navigation */
+  .logo-text {
+    font-size: 16px !important;
+  }
+  .logo-icon {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 12px !important;
+  }
+  .role-switch-container {
+    margin-right: 0 !important;
+    gap: 2px !important;
+  }
+  .role-btn {
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+  }
+  .nav-actions {
+    gap: 4px !important;
+  }
+  .nav-actions .btn-primary {
+    display: none !important;
+  }
+  .nav-wrapper {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  /* Hero Section */
+  .hero-section {
+    padding: 40px 0 !important;
+  }
+  .hero-title {
+    font-size: 32px !important;
+    line-height: 1.2 !important;
+  }
+  .hero-subtitle {
+    font-size: 14px !important;
+    margin-bottom: 24px !important;
+  }
+  .hero-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 12px !important;
+  }
+  .hero-actions .btn {
+    width: 100% !important;
+  }
+  .stats-container {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Sidebar layout conversion to horizontal scroll */
+  .dashboard-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    padding: 16px 0 !important;
+  }
+  .sidebar {
+    padding: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .sidebar > div {
+    margin-bottom: 0 !important;
+    gap: 12px !important;
+  }
+  .sidebar-menu {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    padding-bottom: 8px !important;
+    gap: 8px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar-item button {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .sidebar-item.active button {
+    border-left: none !important;
+    border-bottom: 2px solid var(--accent-blue) !important;
+    border-radius: 6px 6px 0 0 !important;
+    background: rgba(59, 130, 246, 0.1) !important;
+  }
+  .sidebar-item[style*="margin-top"] {
+    margin-top: 0 !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+  }
+
+  /* Modals */
+  .modal-card {
+    padding: 24px 16px !important;
+    width: calc(100% - 24px) !important;
+    margin: 12px !important;
+    max-height: calc(100vh - 32px) !important;
+    overflow-y: auto !important;
+  }
+  .modal-close {
+    top: 12px !important;
+    right: 12px !important;
+  }
+
+  /* Roster Table controls alignment */
+  #recruiter-dashboard-container select,
+  #recruiter-dashboard-container input,
+  #recruiter-dashboard-container div {
+    max-width: 100% !important;
+  }
+
+  /* Consent Banner */
+  .consent-banner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  /* Test wizard stage steps */
+  .test-stage-indicator::before {
+    top: 12px !important;
+  }
+  .test-step-dot {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+  }
+  .test-step span {
+    font-size: 9px !important;
+    text-align: center;
+  }
+}
 
