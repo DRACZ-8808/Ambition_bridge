@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AmbitionBridge | Skill Authentication Platform</title>
+  <meta name="description"
+    content="A verified, evidence-backed skill scoring layer for campus placements, helping recruiters distinguish genuine skill claims from AI-polished resumes.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Header Navigation -->
+  <header class="header">
+    <div class="container nav-wrapper">
+      <div class="logo-container">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">Ambition<span class="gradient-text">Bridge</span></div>
+      </div>
+
+      <ul class="nav-menu">
+        <li><a class="nav-link active" onclick="app.showView('landing')">Home</a></li>
+        <li><a class="nav-link" onclick="app.showView('student')">For Students</a></li>
+        <li><a class="nav-link" onclick="app.showView('recruiter')">For Recruiters</a></li>
+        <li><a class="nav-link" onclick="app.showView('college')">For Colleges</a></li>
+      </ul>
+
+      <div class="nav-actions" style="display: flex; align-items: center; gap: 8px;">
+        <!-- Live Prototype Developer Menu -->
+        <div class="role-switch-container">
+          <button class="role-btn active" id="role-btn-landing" onclick="app.showView('landing')">Visitor</button>
+          <button class="role-btn" id="role-btn-student" onclick="app.showView('student')">Student</button>
+          <button class="role-btn" id="role-btn-recruiter" onclick="app.showView('recruiter')">Recruiter</button>
+          <button class="role-btn" id="role-btn-college" onclick="app.showView('college')">College</button>
+        </div>
+        <button class="btn btn-primary" onclick="app.openAuthModal()">Sign Up / Login</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= LANDING VIEW ================= -->
+  <main id="landing-view" class="portal-view active">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-background-glow"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-tag" data-ab-alt="Your Shield Against Resume Noise" onclick="this.innerHTML = this.innerHTML.includes('Solving') ? '<span class=\'hero-tag-dot\'></span>Your Shield Against Resume Noise' : '<span class=\'hero-tag-dot\'></span>Solving the AI Resume Trust Gap'" style="cursor: pointer; user-select: none;">
+            <span class="hero-tag-dot"></span>
+            Solving the AI Resume Trust Gap
+          </div>
+          <h1 class="hero-title">Where Real Talent <br>Meets <span class="gradient-text">Verified Opportunity</span>
+          </h1>
+          <p class="hero-subtitle">
+            Every resume lists the same skills — Python, ML, Data Science. AmbitionBridge verifies which claims are real, so recruiters see genuine capability instead of noise, and colleges back their placement outcomes with evidence.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="app.openAuthModal('student')">Get Verified (Student)</button>
+            <button class="btn btn-secondary" onclick="app.openAuthModal('recruiter')">Access Placements
+              (Recruiter)</button>
+            <button class="btn btn-outline" onclick="app.openAuthModal('college')">Setup College Portal</button>
+          </div>
+
+          <div class="stats-container">
+            <div class="stat-item">
+              <h3 id="stat-students">12,400+</h3>
+              <p>Verified Students</p>
+            </div>
+            <div class="stat-item">
+              <h3 id="stat-colleges">240+</h3>
+              <p>Colleges Joined</p>
+            </div>
+            <div class="stat-item">
+              <h3 id="stat-recruiters">1,200+</h3>
+              <p>Active Recruiters</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="illustration-container">
+          <div class="hero-mesh">
+            <div class="mesh-circle mesh-circle-1"></div>
+            <div class="mesh-circle mesh-circle-2"></div>
+
+            <div class="floating-scorecard">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div>
+                  <h4 style="font-size: 15px; font-weight: 700;">Aman Sharma</h4>
+                  <p style="font-size: 11px; color: var(--text-secondary);">VNIT Nagpur • CSE</p>
+                </div>
+                <span class="badge badge-green">Verified</span>
+              </div>
+
+              <div style="border-top: 1px solid var(--border-color); padding-top: 12px; text-align: center;">
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Python & Data Science</div>
+                <div style="font-size: 32px; font-weight: 900; color: var(--accent-cyan); line-height: 1; margin-bottom: 6px;" id="hero-comb-score">8.4<span style="font-size: 14px; font-weight: 600; color: var(--text-muted);"> / 10</span></div>
+                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.05em;">Combined Skill Score</div>
+                <div
+                  style="width: 100%; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; margin-bottom: 16px;">
+                  <div style="width: 84%; height: 100%; background: var(--accent-gradient);"></div>
+                </div>
+              </div>
+
+              <div class="score-badge-pair" style="border-top: 1px dashed var(--border-color); padding-top: 12px;">
+                <div class="score-badge" style="flex: 1; text-align: center;">
+                  <div class="score-badge-val" style="font-size: 15px;">8.0</div>
+                  <div class="score-badge-label" style="font-size: 10px; color: var(--text-muted);">Evidence (T1)</div>
+                </div>
+                <div class="score-badge" style="flex: 1; text-align: center;">
+                  <div class="score-badge-val" style="font-size: 15px;">8.8</div>
+                  <div class="score-badge-label" style="font-size: 10px; color: var(--text-muted);">Calibrated Test (T2)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Client Logo Cloud -->
+    <section class="clients-marquee">
+      <div class="container">
+        <h4 class="marquee-heading">Pilot Campus & Key Partners</h4>
+        <div class="logo-cloud">
+          <span class="vnit-logo">VNIT NAGPUR (Launch Partner)</span>
+          <span>BITS Pilani</span>
+          <span>SRM University</span>
+          <span>Presidency University</span>
+          <span>Presidency College</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signup Options Section -->
+    <section class="section roles-section" id="signup-options">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">One Verified Mechanism. Three Experiences.</h2>
+          <p class="section-desc">Select your role below to see how AmbitionBridge transforms campus hiring and cuts
+            through resume inflation.</p>
+        </div>
+
+        <div class="roles-grid">
+          <!-- Card For Students -->
+          <div class="card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                <path d="M6 6h10M6 10h10" />
+              </svg>
+            </div>
+            <h3>For Students</h3>
+            <p>Verify your skill claims are real. Connect your code repositories, certificates, or drawings, undergo an
+              AI evidence scan, take process-based tests, and share your score directly with campus hiring companies.
+            </p>
+            <button class="btn btn-outline" style="width: 100%;" onclick="app.showView('student')">Enter Student
+              Portal</button>
+          </div>
+
+          <!-- Card For Recruiters -->
+          <div class="card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h3>For Recruiters</h3>
+            <p>Verify genuine technical capacity in seconds. Access placement drives, filter students by verified
+              skill scores instead of keywords, and unlock real project execution traces with student consent.</p>
+            <button class="btn btn-outline" style="width: 100%;" onclick="app.showView('recruiter')">Explore Recruiter
+              Dashboard</button>
+          </div>
+
+          <!-- Card For Colleges -->
+          <div class="card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+              </svg>
+            </div>
+            <h3>For Colleges</h3>
+            <p>Bridge the gap between training and placement. Provide recruiters with verified evidence portfolios of
+              your batch, boost campus job offer rates, and track core readiness metrics dynamically.</p>
+            <button class="btn btn-outline" style="width: 100%;" onclick="app.showView('college')">Open College
+              Portal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Universal Pipeline Mechanics -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">The Two-Stage Verification Pipeline</h2>
+          <p class="section-desc">How AmbitionBridge scores skills with evidence and process validation.</p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <h3>Stage 1: AI Evidence Scan</h3>
+              <p>Students submit GitHub repositories, certification logs, or AutoCAD drawings. Our engine parses the
+                files to grade code complexity, historical commit velocity, authenticity, and actual application of the
+                skill rather than copying template patterns.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap;">
+                <h3 style="margin-bottom: 0;">Stage 2: Process-Based Calibrated Test</h3>
+                <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 10px; padding: 2px 8px; border-radius: 4px;">TBD — test design in progress</span>
+              </div>
+              <p>A structured assessment calibrated to the evidence level. Rather than testing output memory, it
+                evaluates critical reasoning: planning architecture, intermediate checkpoints, coding debugging, and
+                justifying choices (e.g. Pandas operations vs loops).</p>
+            </div>
+          </div>
+
+          <div class="timeline-item active">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <h3>Stage 3: Verified Combined Scorecard</h3>
+              <p>The Evidence and Test scores are combined (50/50 standard weight) and displayed as a verified
+                transcript badge. Students toggle consent to share detail-level logs, which recruiters access during
+                college hiring drives.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Demo Section -->
+    <section class="section" style="background: var(--bg-secondary); border-top: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="grid grid-2" style="align-items: center;">
+          <div>
+            <h2 class="section-title">Try the AI Evidence Scanner</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+              See how our system scans raw candidate links to check complexity and authenticity. Paste a mock repository
+              below to run a live diagnostic.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label">Mock GitHub Repository URL</label>
+              <input type="text" class="form-control" id="demo-repo-input"
+                value="github.com/vnit-student/python-churn-model">
+            </div>
+
+            <button class="btn btn-primary" onclick="app.runDemoScanner()">Scan Repository</button>
+          </div>
+
+          <div class="scanner-container" id="demo-scanner-output">
+            <div class="scanner-line" style="display: none;" id="demo-scanner-line"></div>
+            <p class="scanner-text">> Ready. Enter repository URL and click Scan...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOUNDER DEV CONTROL PANEL ================= -->
+    <div class="container" style="margin-top: 40px; margin-bottom: 20px;">
+      <div class="dev-panel">
+        <div class="dev-panel-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Founder & Developer Sandbox Controls
+        </div>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">This sandbox panel simulates
+          changes to business rules in the PRD, illustrating core mechanism behaviors dynamically.</p>
+
+        <div class="grid grid-2">
+          <div>
+            <label class="form-label" style="display: flex; justify-content: space-between;">
+              <span>Adjust Combined Score weights (Evidence vs. Test)</span>
+              <strong id="weight-slider-val">50 / 50</strong>
+            </label>
+            <div class="slider-group">
+              <span style="font-size: 11px; color: var(--text-muted);">100% Evidence</span>
+              <input type="range" min="10" max="90" value="50" class="slider" id="weight-range-slider"
+                oninput="app.adjustWeights(this.value)">
+              <span style="font-size: 11px; color: var(--text-muted);">100% Test</span>
+            </div>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px; font-style: italic; line-height: 1.4;">Default starting weight: 50/50, adjusted per-branch using real recruiter feedback and placement outcomes over time.</p>
+          </div>
+
+          <div>
+            <label class="form-label">Simulation Shortcuts</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-outline"
+                style="font-size: 12px; padding: 6px 12px; border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber);"
+                onclick="app.simulatePoorEvidence()">Simulate Low Evidence Quality</button>
+              <button class="btn btn-outline"
+                style="font-size: 12px; padding: 6px 12px; border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber);"
+                onclick="app.resetDemoData()">Reset All Local Database</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= STUDENT VIEW ================= -->
+  <main id="student-view" class="portal-view">
+    <!-- Student Login/Signup view -->
+    <div class="container" id="student-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Student Verification Hub</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Log in as one of our pre-configured campus profiles or register a new one to test the verification pipeline.</p>
+      </div>
+
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-login-tab" onclick="app.toggleAuthForm('login')" style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-signup-tab" onclick="app.toggleAuthForm('signup')" style="flex: 1;">Create New ID</button>
+      </div>
+
+      <!-- Login Section -->
+      <div id="auth-login-section" style="display: block;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" style="font-weight: 700;">Select Demo Account</label>
+            <select class="form-control" id="login-student-select" style="width: 100%;" onchange="app.onLoginSelectChange()">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using ID: <span id="login-selected-details" style="color: var(--accent-cyan); font-weight: 600;">2023CSE052</span>
+          </div>
+          <button class="btn btn-primary" onclick="app.loginStudent()" style="width: 100%;">Sign In & Access Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Signup Section -->
+      <div id="auth-signup-section" style="display: none;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="signup-student-name" placeholder="e.g. Aditi Sharma">
+          </div>
+          <div class="grid grid-2" style="gap: 16px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label class="form-label">Student ID (Enrollment)</label>
+              <input type="text" class="form-control" id="signup-student-id" placeholder="e.g. 2023CSE099">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="signup-student-email" placeholder="e.g. aditi@vnit.edu">
+            </div>
+          </div>
+          <div class="grid grid-3" style="gap: 12px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label class="form-label">Branch</label>
+              <select class="form-control" id="signup-student-branch">
+                <option value="CSE">CSE</option>
+                <option value="Civil">Civil</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CGPA</label>
+              <input type="number" step="0.01" min="4" max="10" class="form-control" id="signup-student-cgpa" value="8.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">College</label>
+              <input type="text" class="form-control" id="signup-student-college" value="VNIT Nagpur" readonly>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="app.signupStudent()" style="width: 100%;">Create Dummy ID & Log In</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Dashboard layout -->
+    <div class="container dashboard-grid" id="student-dashboard-container" style="display: none;">
+      <aside class="sidebar">
+        <div
+          style="text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+          <div
+            style="width: 60px; height: 60px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px auto; font-weight: 700; border: 1px solid var(--border-color);"
+            id="student-avatar-initial">A</div>
+          <h4 id="sidebar-student-name">Aman Sharma</h4>
+          <p style="font-size: 12px; color: var(--text-secondary);" id="sidebar-student-college">VNIT Nagpur • CSE</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active" onclick="app.showStudentTab('verify')"><button>Verify Skills</button></li>
+          <li class="sidebar-item" onclick="app.showStudentTab('scorecard')"><button>My Scorecard</button></li>
+          <li class="sidebar-item" onclick="app.showStudentTab('profile')"><button>Student Profile</button></li>
+          <li class="sidebar-item" onclick="app.logoutStudent()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+        </ul>
+      </aside>
+
+      <div class="db-content">
+        <!-- Tab: Verify Skills -->
+        <div id="student-tab-verify" class="student-tab active">
+
+          <!-- SUB-VIEW 1: Search & My Skills list -->
+          <div id="student-skills-list-container">
+            <h2>Verify & Manage Skills</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">Add new skills to your profile and review
+              verification status for your active claims.</p>
+
+            <!-- Skill Search Section -->
+            <div class="card skill-search-wrapper">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-weight: 700;">Search for your skills</label>
+                <input type="text" class="form-control" id="skill-search-input"
+                  placeholder="Type a skill name to search (e.g. Python, SQL, AutoCAD, AWS, React...)"
+                  oninput="app.filterSearchSkills()">
+              </div>
+
+              <div class="available-skills-container" id="available-skills-box">
+                <div class="available-skills-title">Available Skills (Click to select & add to your profile)</div>
+                <div class="skills-pill-grid" id="available-skills-pills">
+                  <!-- Dynamically generated pills -->
+                </div>
+              </div>
+
+              <!-- Inline Confirmation Box -->
+              <div id="search-confirm-box" style="display: none; margin-top: 12px; padding: 16px; border: 1px solid var(--accent-cyan); border-radius: 8px; background: rgba(6, 182, 212, 0.05);">
+                <p style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">
+                  Add <strong id="confirm-skill-name" style="color: var(--accent-cyan);">Skill</strong> to your profile?
+                </p>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary" id="btn-confirm-register" style="font-size: 13px; padding: 6px 16px;">Yes, Register</button>
+                  <button class="btn btn-outline" onclick="app.cancelRegisterSkill()" style="font-size: 13px; padding: 6px 16px;">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <!-- SUB-VIEW 2: Skill Detail Page -->
+          <div id="student-skill-detail-container" style="display: none;">
+            <div class="detail-view-header">
+              <button class="detail-back-btn" onclick="app.backToSkillsList()">← Back to My Skills</button>
+              <h2 id="detail-skill-header-title" class="gradient-text" style="font-size: 28px;">Python Skill Details
+              </h2>
+            </div>
+
+            <!-- Test 1 Section -->
+            <div class="detail-test-section" id="detail-test-1-section">
+              <div class="detail-side-panel">
+                <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 1</div>
+                <div class="score-chart-wrapper">
+                  <div class="score-pie-chart" id="t1-score-chart">
+                    <span class="score-pie-val" id="t1-score-val">8.0</span>
+                  </div>
+                </div>
+                <h4 style="font-size: 14px;">Test 1 Score</h4>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Evidence Quality</p>
+              </div>
+
+              <div class="detail-main-panel">
+                <h3 class="detail-section-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                    <path d="M12 2H2v10h10V2z" />
+                    <path d="M12 12H2v10h10V12z" />
+                    <path d="M22 2h-10v10h10V2z" />
+                    <path d="M22 12h-10v10h10V12z" />
+                  </svg>
+                  Test 1: AI Evidence Scan
+                </h3>
+                <p style="font-size: 13px; color: var(--text-secondary);">Complexity, history, and authenticity analysis
+                  of uploaded project repositories.</p>
+
+                <!-- Uploaded links / file links -->
+                <div style="margin-top: 8px;">
+                  <div class="form-label" style="font-size: 11px; text-transform: uppercase; color: var(--text-muted);">
+                    Uploaded Evidence Links</div>
+                  <div class="uploaded-links-list" id="t1-uploaded-links">
+                    <!-- Dynamically populated links -->
+                  </div>
+                </div>
+
+                <!-- Scanner console or upload form if not uploaded -->
+                <div id="t1-scan-workarea" style="margin-top: 12px;">
+                  <!-- Either scanner logs or submission form goes here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Test 2 Section -->
+            <div class="detail-test-section" id="detail-test-2-section">
+              <div class="detail-side-panel">
+                <div class="detail-section-subtitle" style="margin-bottom: 12px;">Stage 2</div>
+                <div class="score-chart-wrapper">
+                  <div class="score-pie-chart" id="t2-score-chart">
+                    <span class="score-pie-val" id="t2-score-val">8.8</span>
+                  </div>
+                </div>
+                <h4 style="font-size: 14px;">Test 2 Score</h4>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" id="t2-date-val">July 2026</p>
+              </div>
+
+              <div class="detail-main-panel">
+                <h3 class="detail-section-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  Test 2: Calibrated Process Assessment
+                </h3>
+                <p style="font-size: 13px; color: var(--text-secondary);">Direct evaluation of problem planning,
+                  checkpoint validation, and design decisions.</p>
+
+                <div id="t2-content-area" style="margin-top: 8px;">
+                  <!-- Either thinking trace details or 'take test' action goes here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 3: Interactive Process Test Wizard -->
+          <div id="student-test-wizard-container" class="card" style="display: none;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+              <h3>Process-Based Calibrated Assessment</h3>
+              <span class="badge badge-blue">Skill: <span id="test-skill-name">Python</span></span>
+            </div>
+
+            <div class="test-stage-indicator">
+              <div class="test-step active" id="test-step-1">
+                <div class="test-step-dot">1</div>
+                <span style="font-size: 11px; font-weight: 600;">Plan Approach</span>
+              </div>
+              <div class="test-step" id="test-step-2">
+                <div class="test-step-dot">2</div>
+                <span style="font-size: 11px; font-weight: 600;">Implementation Checkpoints</span>
+              </div>
+              <div class="test-step" id="test-step-3">
+                <div class="test-step-dot">3</div>
+                <span style="font-size: 11px; font-weight: 600;">Critical Justification</span>
+              </div>
+            </div>
+
+            <!-- Stage 1 View: Planning -->
+            <div id="test-stage-1-view" class="test-stage-box">
+              <h4 style="margin-bottom: 12px;">Step 1: Architect and Plan your solution</h4>
+              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+                You are tasked with building a high-throughput file ingestion script in Python that parses raw JSON
+                files, validates schemas, and saves them to parquet. Before coding, explain your strategy for handling
+                memory constraints if files exceed RAM capacity.
+              </p>
+              <div class="form-group">
+                <textarea class="form-control" rows="5" id="test-planning-input"
+                  placeholder="Type your architectural plan (e.g. chunked streaming, generators, parallel pipelines...)"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="app.submitTestStage1()">Confirm Plan & Proceed</button>
+            </div>
+
+            <!-- Stage 2 View: Coding Checkpoints -->
+            <div id="test-stage-2-view" class="test-stage-box" style="display: none;">
+              <h4 style="margin-bottom: 12px;">Step 2: Choose the optimal coding checkpoint block</h4>
+              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+                Your plan calls for chunked processing. Select the code block that correctly implements a streaming file
+                reader using generators to process chunks sequentially.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label"
+                  style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+                  <input type="radio" name="checkpoint-code" value="opt1" checked>
+                  <div>
+                    <strong style="display: block; margin-bottom: 4px;">Option A: Standard Generator Loop</strong>
+                    <code
+                      style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
+def read_chunks(file_path, size=1024):
+    with open(file_path, 'r') as f:
+        while True:
+            data = f.read(size)
+            if not data: break
+            yield data
+                    </code>
+                  </div>
+                </label>
+
+                <label class="form-label"
+                  style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                  <input type="radio" name="checkpoint-code" value="opt2">
+                  <div>
+                    <strong style="display: block; margin-bottom: 4px;">Option B: Entire In-Memory Read</strong>
+                    <code
+                      style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
+def read_all_chunks(file_path):
+    with open(file_path, 'r') as f:
+        return [chunk for chunk in f.readlines()]
+                    </code>
+                  </div>
+                </label>
+              </div>
+              <button class="btn btn-primary" onclick="app.submitTestStage2()">Validate Checkpoint & Proceed</button>
+            </div>
+
+            <!-- Stage 3 View: Justification -->
+            <div id="test-stage-3-view" class="test-stage-box" style="display: none;">
+              <h4 style="margin-bottom: 12px;">Step 3: Justify your optimization choice</h4>
+              <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+                Why did you select the generator-based iteration method over loading lines into a collection and
+                returning it?
+              </p>
+              <div class="form-group">
+                <textarea class="form-control" rows="4" id="test-justification-input"
+                  placeholder="Provide a logical justification of performance trade-offs..."></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="app.submitTestStage3()">Finalize Test and Score</button>
+            </div>
+          </div>
+
+        <!-- Tab: Student Scorecard -->
+        <div id="student-tab-scorecard" class="student-tab">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h2>Student Verified Transcript</h2>
+            <button class="btn btn-outline" onclick="window.print()">Print Scorecard</button>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+              <div>
+                <h3 id="scorecard-student-name">Aman Sharma</h3>
+                <p style="font-size: 14px; color: var(--text-secondary);" id="scorecard-student-details">CSE • VNIT
+                  Nagpur (ID: 2023CSE052)</p>
+              </div>
+              <div style="text-align: right;">
+                <span class="badge badge-green" style="font-size: 13px; padding: 4px 12px;">Consolidated verified
+                  Profile</span>
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+              <div class="my-skills-title-row" style="margin-top: 0; margin-bottom: 16px;">
+                <h3>My Registered Skills</h3>
+                <span class="badge badge-blue" id="my-skills-count">2 Registered</span>
+              </div>
+              <div class="my-skills-cards-grid" id="my-skills-list">
+                <!-- Dynamically populated list of student skills with Test 1 & Test 2 scores -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Student Profile -->
+        <div id="student-tab-profile" class="student-tab">
+          <h2>Student Profile Details</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 24px;">Keep your educational data and resume
+            identifiers current.</p>
+          <div class="card">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="profile-name" value="Aman Sharma">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Enrollment ID</label>
+                <input type="text" class="form-control" id="profile-id" value="2023CSE052">
+              </div>
+              <div class="form-group">
+                <label class="form-label">University / College</label>
+                <input type="text" class="form-control" id="profile-college" value="VNIT Nagpur" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Academic Branch</label>
+                <select class="form-control" id="profile-branch" onchange="app.onStudentBranchChange()">
+                  <option value="CSE">Computer Science & Engineering (CSE)</option>
+                  <option value="Civil">Civil Engineering</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">CGPA</label>
+                <input type="number" step="0.01" class="form-control" id="profile-cgpa" value="8.45">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="profile-email" value="aman.sharma@vnit.edu">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="app.saveStudentProfile()">Save Profile Updates</button>
+          </div>
+          
+          <div class="consent-banner" style="margin-top: 24px;">
+            <div>
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 2px;">Recruiter Data Sharing Consent</h4>
+              <p style="font-size: 12px; color: var(--text-secondary);">Toggle sharing individual repository codes and test traces with placement coordinators.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span id="consent-status-label" class="badge badge-green" style="font-size: 11px; padding: 4px 8px; width: 42px; text-align: center;">ON</span>
+              <label class="slider-switch-label">
+                <input type="checkbox" id="student-consent-toggle" checked onchange="app.toggleStudentConsent()">
+                <span class="slider-switch" id="toggle-bg"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= RECRUITER VIEW ================= -->
+  <main id="recruiter-view" class="portal-view">
+    <!-- Recruiter Login/Signup view -->
+    <div class="container" id="recruiter-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Recruiter Authentication</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Access corporate placement drives or register a new company evaluator account.</p>
+      </div>
+
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-recruiter-login-tab" onclick="app.toggleRecruiterAuthForm('login')" style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-recruiter-signup-tab" onclick="app.toggleRecruiterAuthForm('signup')" style="flex: 1;">Register Company</button>
+      </div>
+
+      <!-- Login Section -->
+      <div id="recruiter-auth-login-section" style="display: block;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" style="font-weight: 700;">Select Corporate Account</label>
+            <select class="form-control" id="login-recruiter-select" style="width: 100%;" onchange="app.onRecruiterLoginSelectChange()">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using ID: <span id="login-recruiter-selected-details" style="color: var(--accent-cyan); font-weight: 600;">REC-GGL</span>
+          </div>
+          <button class="btn btn-primary" onclick="app.loginRecruiter()" style="width: 100%;">Access Placement Drives</button>
+        </div>
+      </div>
+
+      <!-- Signup Section -->
+      <div id="recruiter-auth-signup-section" style="display: none;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Company Name</label>
+            <input type="text" class="form-control" id="signup-recruiter-name" placeholder="e.g. Amazon India">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Corporate Recruiter ID</label>
+            <input type="text" class="form-control" id="signup-recruiter-id" placeholder="e.g. REC-AMZ">
+          </div>
+          <div class="grid grid-2" style="gap: 16px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label class="form-label">Corporate Email</label>
+              <input type="email" class="form-control" id="signup-recruiter-email" placeholder="e.g. hiring@amazon.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sector Focus</label>
+              <select class="form-control" id="signup-recruiter-focus">
+                <option value="All">All Sectors</option>
+                <option value="CSE">CSE (IT/Software)</option>
+                <option value="Civil">Civil (Infrastructure)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="app.signupRecruiter()" style="width: 100%;">Register Company & Log In</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recruiter Dashboard layout -->
+    <div class="container dashboard-grid" id="recruiter-dashboard-container" style="display: none;">
+      <aside class="sidebar">
+        <div
+          style="text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+          <div
+            style="width: 60px; height: 60px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px auto; font-weight: 700; border: 1px solid var(--border-color);"
+            id="recruiter-avatar-initial">R</div>
+          <h4 id="sidebar-recruiter-company">Google India</h4>
+          <p style="font-size: 12px; color: var(--text-secondary);" id="sidebar-recruiter-details">CSE Recruiter</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active" onclick="app.showRecruiterTab('drives')"><button>Placement Drives</button></li>
+          <li class="sidebar-item" onclick="app.showRecruiterTab('db')"><button>Candidate Directory</button></li>
+          <li class="sidebar-item" onclick="app.logoutRecruiter()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+        </ul>
+      </aside>
+
+      <div class="db-content">
+        <!-- Recruiter Drive Details Tab -->
+        <div id="recruiter-tab-drives" class="recruiter-tab active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div>
+              <h2>VNIT Nagpur Campus Recruitment Drive</h2>
+              <p style="color: var(--text-secondary); font-size: 14px;">Time-boxed placement window active (Duration: 3
+                Days remaining)</p>
+            </div>
+            <span class="badge badge-green" style="padding: 6px 12px;">Active Drive Access</span>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px; padding: 20px;">
+            <div
+              style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 12px; flex: 1; max-width: 680px; flex-wrap: wrap; align-items: center;">
+                <input type="text" class="form-control" id="search-candidate-input"
+                  placeholder="Search candidate name or skill..." oninput="app.filterCandidates()" style="flex: 1; min-width: 160px;">
+                <select class="form-control" id="filter-branch-select" style="max-width: 110px;"
+                  onchange="app.filterCandidates()">
+                  <option value="ALL">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="Civil">Civil</option>
+                </select>
+                <select class="form-control" id="sort-candidates-select" style="max-width: 170px;"
+                  onchange="app.onSortChange()">
+                  <option value="CGPA_DESC">Sort: CGPA (High to Low)</option>
+                  <option value="CGPA_ASC">Sort: CGPA (Low to High)</option>
+                  <option value="COMBINED_DESC">Sort: Combined Score</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 8px; margin-left: 4px;">
+                  <span style="font-size: 11px; color: var(--text-secondary); white-space: nowrap;">Split by Skills:</span>
+                  <label class="slider-switch-label" style="transform: scale(0.8); margin-bottom: 0;">
+                    <input type="checkbox" id="recruiter-split-skills-toggle" onchange="app.onSplitToggleChange()">
+                    <span class="slider-switch"></span>
+                  </label>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">
+                Active weights: <strong id="recruiter-weight-display">50% Evidence / 50% Test</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Branch</th>
+                  <th>CGPA</th>
+                  <th>Verified Skill Claims</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recruiter-candidates-tbody">
+                <!-- Dynamically filled with fused student rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recruiter Candidate DB Search Tab -->
+        <div id="recruiter-tab-db" class="recruiter-tab">
+          <h2>All-University Candidate Directory</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 24px;">Search across verified profiles from
+            participating institutions (Phase 2 Demo preview).</p>
+          <div class="card" style="text-align: center; padding: 64px 32px;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <h3>Cross-School Search Mode is Gated</h3>
+            <p style="max-width: 480px; margin: 8px auto 24px auto;">This premium portal search allows matching
+              candidates across multiple college directories. Currently restricted to active placement drives (VNIT
+              Nagpur drive is available in the first tab).</p>
+            <button class="btn btn-outline" onclick="app.showRecruiterTab('drives')">Back to Placement Drives</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= COLLEGE VIEW ================= -->
+  <main id="college-view" class="portal-view">
+    <!-- College Login/Signup view -->
+    <div class="container" id="college-login-container" style="padding: 40px 0; max-width: 520px; display: block;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">College Administration Panel</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Sign in to placements officer credentials or register a new campus coordination link.</p>
+      </div>
+
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 24px;">
+        <button class="btn btn-primary" id="btn-college-login-tab" onclick="app.toggleCollegeAuthForm('login')" style="flex: 1;">Login</button>
+        <button class="btn btn-outline" id="btn-college-signup-tab" onclick="app.toggleCollegeAuthForm('signup')" style="flex: 1;">Register Coordinator</button>
+      </div>
+
+      <!-- Login Section -->
+      <div id="college-auth-login-section" style="display: block;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" style="font-weight: 700;">Select Campus Office</label>
+            <select class="form-control" id="login-college-select" style="width: 100%;" onchange="app.onCollegeLoginSelectChange()">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div style="text-align: center; margin-top: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            or log in using Code: <span id="login-college-selected-details" style="color: var(--accent-cyan); font-weight: 600;">VNIT-NGP</span>
+          </div>
+          <button class="btn btn-primary" onclick="app.loginCollege()" style="width: 100%;">Access College Panel</button>
+        </div>
+      </div>
+
+      <!-- Signup Section -->
+      <div id="college-auth-signup-section" style="display: none;">
+        <div class="card" style="padding: 24px;">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">College Name</label>
+            <input type="text" class="form-control" id="signup-college-name" placeholder="e.g. IIT Bombay">
+          </div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Institute Reference Code</label>
+            <input type="text" class="form-control" id="signup-college-code" placeholder="e.g. IIT-BOM">
+          </div>
+          <div class="grid grid-2" style="gap: 16px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label class="form-label">Officer In-Charge Name</label>
+              <input type="text" class="form-control" id="signup-college-officer" placeholder="e.g. Prof. A. G. Joshi">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department Email</label>
+              <input type="email" class="form-control" id="signup-college-email" placeholder="e.g. placements@iitb.ac.in">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="app.signupCollege()" style="width: 100%;">Register Coordinator & Log In</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- College Dashboard layout -->
+    <div class="container dashboard-grid" id="college-dashboard-container" style="display: none;">
+      <aside class="sidebar">
+        <div
+          style="text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+          <div
+            style="width: 60px; height: 60px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px auto; font-weight: 700; border: 1px solid var(--border-color);"
+            id="college-avatar-initial">C</div>
+          <h4 id="sidebar-college-name">VNIT Nagpur</h4>
+          <p style="font-size: 12px; color: var(--text-secondary);" id="sidebar-college-officer">Dr. S. K. Singh</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active"><button>Dashboard Stats</button></li>
+          <li class="sidebar-item" onclick="app.logoutCollege()" style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 16px;"><button style="color: #ef4444 !important;">Logout</button></li>
+        </ul>
+      </aside>
+
+      <div class="db-content">
+        <div>
+          <h2>VNIT Nagpur Placement Cell Dashboard</h2>
+          <p style="color: var(--text-secondary);">Oversee technical authentication rates and corporate drive linkages.
+          </p>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="card" style="padding: 20px;">
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Verification Rate</p>
+            <h3>82.4%</h3>
+            <div style="font-size: 11px; color: var(--accent-green); margin-top: 8px;">+5.2% this week</div>
+          </div>
+          <div class="card" style="padding: 20px;">
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Average Skill Score</p>
+            <h3>7.8 / 10</h3>
+            <div style="font-size: 11px; color: var(--accent-blue); margin-top: 8px;">Target: 7.5 baseline</div>
+          </div>
+          <div class="card" style="padding: 20px;">
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Participating Recruiter
+              Accounts</p>
+            <h3>48 Accounts</h3>
+            <div style="font-size: 11px; color: var(--accent-cyan); margin-top: 8px;">Drive active</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Verify Batch Roster</h3>
+          <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Review and authenticate
+            credentials. Dynamic sync status is enabled with university database rosters.</p>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Enrollment ID</th>
+                  <th>Registered Skills</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="college-roster-tbody">
+                <!-- Dynamically populated by renderCollegeRoster() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= DETAILED SCORECARD MODAL ================= -->
+  <div class="modal-overlay" id="scorecard-detail-modal">
+    <div class="modal-card" style="max-width: 680px;">
+      <button class="modal-close" onclick="app.closeScorecardDetailModal()">&times;</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px;">
+        <h3 id="detail-modal-student-name">Aman Sharma</h3>
+        <span class="badge badge-green">Authenticated Trace Profile</span>
+      </div>
+      
+      <!-- Fused Skill Selector Tabs -->
+      <div id="detail-modal-skills-tabs" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;"></div>
+
+      <div class="grid grid-2" style="margin-bottom: 24px;">
+        <div>
+          <h4 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Verified Skill</h4>
+          <p style="font-weight: 700; font-size: 16px;" id="detail-modal-skill">Python (Data Science)</p>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">Combined Verified Score</h4>
+          <p style="font-weight: 800; font-size: 18px; color: var(--accent-cyan);" id="detail-modal-combined">8.4 / 10
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom: 24px;">
+        <div class="card" style="padding: 16px; background: rgba(255,255,255,0.02);">
+          <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Evidence Score</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--accent-blue); margin: 6px 0;"
+            id="detail-modal-evidence">8.0</div>
+          <p style="font-size: 11px; color: var(--text-muted);" id="detail-modal-evidence-desc">Based on 14 commits
+            across 2 project repositories.</p>
+        </div>
+        <div class="card" style="padding: 16px; background: rgba(255,255,255,0.02);">
+          <div style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Test Score</div>
+          <div style="font-size: 28px; font-weight: 800; color: var(--accent-green); margin: 6px 0;"
+            id="detail-modal-test">8.8</div>
+          <p style="font-size: 11px; color: var(--text-muted);" id="detail-modal-test-desc">Process score calibrated to
+            planning and reasoning check points.</p>
+        </div>
+      </div>
+
+      <!-- Gated Detailed Evidence Trace -->
+      <div id="modal-gated-evidence-section">
+        <div class="card"
+          style="border: 1px dashed var(--accent-amber); background: rgba(245, 158, 11, 0.03); text-align: center; padding: 24px;"
+          id="evidence-locked-view">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px;">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <h4 style="margin-bottom: 4px;">Detail-Level Evidence Code Traces Locked</h4>
+          <p style="font-size: 12px; color: var(--text-secondary); max-width: 420px; margin: 0 auto 16px auto;">
+            Recruiters pay a premium to unlock the verified project repositories, git commit metadata graphs, and
+            calibrated test logs.</p>
+          <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;" id="btn-unlock-evidence"
+            onclick="app.unlockEvidenceDetail()">Unlock Detailed Evidence (Phase 1 Demo)</button>
+        </div>
+
+        <div id="evidence-unlocked-view" style="display: none;">
+          <h4 style="margin-bottom: 12px; font-size: 14px; text-transform: uppercase; color: var(--accent-green);">
+            Unlocked Repository Trace Logs</h4>
+          <div
+            style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.5; color: var(--text-secondary);">
+            <div style="color: var(--accent-cyan);">> Checked: repo links matching git-commit metadata.</div>
+            <div>- Repository: <span id="detail-modal-repo-name">github.com/vnit-student/python-churn-model</span></div>
+            <div>- Commit verification: 96% confidence score (matching daily work times, authentic spacing).</div>
+            <div>- Project complexity check: meaningful operations used (pandas.DataFrame.merge, scikit-learn pipeline).
+            </div>
+            <div style="color: var(--accent-green); margin-top: 8px;">> Process Test Log:</div>
+            <div>- Stage 1 Plan: generator streaming outline submitted. (Calibrated score: 9.0/10)</div>
+            <div>- Stage 2 Checkpoint: Option A selected. (Calibrated score: 10/10)</div>
+            <div>- Stage 3 Justification: "Avoid holding large datasets in memory..." (Calibrated score: 8.5/10)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUTH MODAL ================= -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="app.closeAuthModal()">&times;</button>
+      <h3 class="modal-title">Welcome to AmbitionBridge</h3>
+      <p class="modal-desc">Create your account or login to access the skill authentication pipeline.</p>
+
+      <div class="auth-roles-grid">
+        <div class="role-selector-btn" onclick="app.selectAuthRole('student')">
+          <div class="role-selector-icon">S</div>
+          <div class="role-selector-text">
+            <h4>Sign Up as Student</h4>
+            <p>Connect GitHub, verify skills, and stand out.</p>
+          </div>
+        </div>
+
+        <div class="role-selector-btn" onclick="app.selectAuthRole('recruiter')">
+          <div class="role-selector-icon">R</div>
+          <div class="role-selector-text">
+            <h4>Access as Recruiter</h4>
+            <p>Access campus recruitment drives & filter candidates.</p>
+          </div>
+        </div>
+
+        <div class="role-selector-btn" onclick="app.selectAuthRole('college')">
+          <div class="role-selector-icon">C</div>
+          <div class="role-selector-text">
+            <h4>Verify as College Cell</h4>
+            <p>Register VNIT Nagpur or other institute panels.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-logo-column">
+        <div class="logo-container">
+          <div class="logo-icon">A</div>
+          <div class="logo-text">Ambition<span class="gradient-text">Bridge</span></div>
+        </div>
+        <p>Providing colleges and recruiters with an authenticated technical capability score to eliminate resume
+          inflation.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">For Students</h4>
+        <ul class="footer-links">
+          <li><a onclick="app.showView('student')">Verify Skill claims</a></li>
+          <li><a onclick="app.showView('student')">Mock Tests</a></li>
+          <li><a onclick="app.openAuthModal('student')">Create Profile</a></li>
+          <li><a href="#">Security & Consent Policies</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">For Recruiters</h4>
+        <ul class="footer-links">
+          <li><a onclick="app.showView('recruiter')">Active Placements</a></li>
+          <li><a onclick="app.showView('recruiter')">Candidate Search</a></li>
+          <li><a href="#">Drive Integrations</a></li>
+          <li><a href="#">Enterprise Billing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">For Colleges</h4>
+        <ul class="footer-links">
+          <li><a onclick="app.showView('college')">Partner University Portals</a></li>
+          <li><a href="#">Batch Verification</a></li>
+          <li><a href="#">Superset Integration APIs (Coming Soon)</a></li>
+          <li><a href="#">Placement Cell FAQs</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div class="footer-copyright">
+        &copy; 2026 AmbitionBridge Tech. VNIT Nagpur Campus Pilot. All rights reserved.
+      </div>
+
+      <div class="footer-socials">
+        <a href="#" class="footer-social-icon">Li</a>
+        <a href="#" class="footer-social-icon">Tw</a>
+        <a href="#" class="footer-social-icon">Gh</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
