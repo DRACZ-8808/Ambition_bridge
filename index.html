@@ -16,7 +16,7 @@
   <header class="header">
     <div class="container nav-wrapper">
       <div class="logo-container">
-        <div class="logo-icon">V</div>
+        <img src="verdict-icon.png" alt="Verdict" class="logo-icon">
         <div class="logo-text">Verdict</div>
       </div>
 
@@ -999,49 +999,24 @@
     </div>
 
     <!-- Recruiter College Selection view -->
-    <div class="container" id="recruiter-college-selection-container" style="padding: 40px 0; max-width: 680px; display: none;">
+    <div class="container" id="recruiter-college-selection-container" style="padding: 40px 0; max-width: 900px; display: none;">
       <div style="text-align: center; margin-bottom: 32px;">
-        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Select a College to Access</h2>
-        <p style="color: var(--text-secondary); font-size: 14px;">Select one of our partner institutions to access active recruitment drives.</p>
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Recruiter Placement Access & Tiers</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Purchase single-college drive access or a season-wide pass for all active recruitment runs.</p>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
-        <!-- VNIT Nagpur (Active) -->
-        <div class="card" onclick="app.selectRecruiterCollege('VNIT Nagpur')" style="padding: 24px; cursor: pointer; border: 1px solid var(--border-color); transition: all 0.2s ease;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <h3 style="font-size: 18px; color: #fff; margin-bottom: 0;">VNIT Nagpur</h3>
-            <span class="badge badge-green">Active</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Visvesvaraya National Institute of Technology. Verified student profiles roster is available for recruitment drives.</p>
-          <div style="font-size: 11px; color: var(--text-muted); font-style: italic;">Payment integration coming soon — demo access granted</div>
-        </div>
+      <!-- Recruiter Access Plans Section -->
+      <div id="recruiter-plans-container" style="margin-bottom: 40px;">
+        <!-- Dynamically populated -->
+      </div>
 
-        <!-- BITS Pilani (Disabled) -->
-        <div class="card" style="padding: 24px; opacity: 0.6; cursor: not-allowed; border: 1px solid var(--border-color);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">BITS Pilani</h3>
-            <span class="badge badge-muted">Coming Soon</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Birla Institute of Technology and Science. Integration in progress.</p>
-        </div>
+      <div style="margin-bottom: 20px;">
+        <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px;">Select a Campus Placement Drive</h3>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">Access student profiles and calibers for individual campuses below.</p>
+      </div>
 
-        <!-- SRM University (Disabled) -->
-        <div class="card" style="padding: 24px; opacity: 0.6; cursor: not-allowed; border: 1px solid var(--border-color);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">SRM University</h3>
-            <span class="badge badge-muted">Not Yet Onboarded</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">SRM Institute of Science and Technology. Onboarding scheduled for Q3.</p>
-        </div>
-
-        <!-- Presidency University (Disabled) -->
-        <div class="card" style="padding: 24px; opacity: 0.6; cursor: not-allowed; border: 1px solid var(--border-color);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">Presidency University</h3>
-            <span class="badge badge-muted">Coming Soon</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Presidency University. Scheduled drive onboarding active next week.</p>
-        </div>
+      <div id="recruiter-college-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
+        <!-- Dynamically populated -->
       </div>
     </div>
 
@@ -1565,7 +1540,7 @@
     <div class="container footer-grid">
       <div class="footer-logo-column">
         <div class="logo-container">
-          <div class="logo-icon">V</div>
+          <img src="verdict-icon.png" alt="Verdict" class="logo-icon">
           <div class="logo-text">Ver<span class="gradient-text">dict</span></div>
         </div>
         <p>Providing colleges and recruiters with an authenticated technical capability score to eliminate resume

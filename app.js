@@ -44,7 +44,7 @@ class VerdictApp {
     try {
       // Create diagnostic log container conditionally
       const urlParams = new URLSearchParams(window.location.search);
-      const isDebug = urlParams.get('debug') === 'true' || urlParams.get('test_recruiter_pay') === 'true' || urlParams.get('test_student_plans') === 'true' || urlParams.get('test_college_pay') === 'true';
+      const isDebug = urlParams.get('debug') === 'true' || urlParams.get('test_recruiter_pay') === 'true' || urlParams.get('test_student_plans') === 'true' || urlParams.get('test_college_pay') === 'true' || urlParams.get('test_college_view_fixed') === 'true' || urlParams.get('test_recruiter_view_fixed') === 'true' || urlParams.get('test_recruiter_relogin') === 'true' || urlParams.get('test_college_view_upgrade') === 'true';
       
       let diag = null;
       if (isDebug) {
@@ -91,6 +91,16 @@ class VerdictApp {
         if (baseRecruiter) {
           this.currentRecruiter = Object.assign({}, baseRecruiter);
           this.currentRecruiter.selectedOffice = localStorage.getItem('currentRecruiterOffice') || 'Corporate Office';
+          
+          const unlockedKey = 'recruiter_unlocked_colleges_' + savedRecruiterId;
+          const savedUnlocked = localStorage.getItem(unlockedKey);
+          if (savedUnlocked) {
+            this.currentRecruiter.unlockedColleges = JSON.parse(savedUnlocked);
+          } else {
+            this.currentRecruiter.unlockedColleges = this.currentRecruiter.unlockedColleges || {};
+          }
+          this.currentRecruiter.seasonPassActive = localStorage.getItem('recruiter_season_pass_' + savedRecruiterId) === 'true' || !!baseRecruiter.seasonPassActive;
+          this.currentRecruiter.premiumActive = localStorage.getItem('recruiter_premium_' + savedRecruiterId) === 'true' || !!baseRecruiter.premiumActive;
         }
       }
       const savedCollegeCode = localStorage.getItem('currentCollegeCode');
@@ -194,10 +204,10 @@ class VerdictApp {
           window.diagLog(`Logging in college: ${this.currentCollege ? this.currentCollege.name : 'NONE'}`);
           this.initCollegePortal();
           
-          // 2. Select Full Campus Tier
+          // 2. Select Growth Tier
           setTimeout(() => {
-            window.diagLog("Selecting Full Campus Tier");
-            this.purchaseCollegeSponsoredTier('Full Campus Tier', '₹XX,XXX/season (TBD)');
+            window.diagLog("Selecting Growth Tier");
+            this.purchaseCollegeSponsoredTier('Growth Tier', '₹XX,XXX/season (TBD)');
             
             // 3. Confirm checkout
             setTimeout(() => {
@@ -215,6 +225,74 @@ class VerdictApp {
             }, 500);
           }, 500);
         }, 500);
+      }
+
+      if (urlParamsTest.get('test_college_view_upgrade') === 'true') {
+        window.diagLog("College view upgrade test hook started");
+        this.currentCollege = this.mockColleges.find(c => c.code === 'VNIT-NGP') || this.mockColleges[0];
+        this.currentCollege.sponsoredTestingActive = true;
+        this.currentCollege.sponsoredTier = 'Starter Tier';
+        localStorage.setItem('currentCollegeCode', this.currentCollege.code);
+        window.diagLog(`Logging in college: ${this.currentCollege ? this.currentCollege.name : 'NONE'}`);
+        this.showView('college');
+      }
+
+      if (urlParamsTest.get('test_college_view_fixed') === 'true') {
+        window.diagLog("College view test hook started");
+        this.currentCollege = this.mockColleges.find(c => c.code === 'VNIT-NGP') || this.mockColleges[0];
+        this.currentCollege.sponsoredTestingActive = true;
+        this.currentCollege.sponsoredTier = 'Growth Tier';
+        localStorage.setItem('currentCollegeCode', this.currentCollege.code);
+        window.diagLog(`Logging in college: ${this.currentCollege ? this.currentCollege.name : 'NONE'}`);
+        this.showView('college');
+      }
+
+      if (urlParamsTest.get('test_recruiter_view_fixed') === 'true') {
+        window.diagLog("Recruiter view test hook started");
+        this.currentRecruiter = this.mockRecruiters[0];
+        if (!this.currentRecruiter.unlockedColleges) {
+          this.currentRecruiter.unlockedColleges = {};
+        }
+        this.currentRecruiter.unlockedColleges['VNIT Nagpur'] = true;
+        localStorage.setItem('currentRecruiterId', this.currentRecruiter.id);
+        this.selectedRecruiterCollegeName = null;
+        window.diagLog(`Logging in recruiter with VNIT Nagpur unlocked: ${this.currentRecruiter ? this.currentRecruiter.name : 'NONE'}`);
+        this.showView('recruiter');
+      }
+
+      if (urlParamsTest.get('test_recruiter_relogin') === 'true') {
+        window.diagLog("Recruiter relogin test hook started");
+        
+        // 1. Log in recruiter
+        this.showView('recruiter');
+        this.currentRecruiter = this.mockRecruiters[0];
+        localStorage.setItem('currentRecruiterId', this.currentRecruiter.id);
+        this.selectedRecruiterCollegeName = null;
+        this.initRecruiterPortal();
+        
+        // 2. Perform checkout callback logic directly
+        if (!this.currentRecruiter.unlockedColleges) {
+          this.currentRecruiter.unlockedColleges = {};
+        }
+        this.currentRecruiter.unlockedColleges['VNIT Nagpur'] = true;
+        
+        // Persist to database array & localStorage
+        const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
+        if (idx >= 0) {
+          this.mockRecruiters[idx].unlockedColleges = this.currentRecruiter.unlockedColleges;
+          localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
+          window.diagLog(`Saved updated mockRecruiters database`);
+        }
+        
+        // 3. Log out recruiter
+        this.logoutRecruiter();
+        
+        // 4. Log back in recruiter via loginRecruiter()
+        const select = document.getElementById('login-recruiter-select');
+        if (select) {
+          select.value = 'REC-GGL';
+          this.loginRecruiter();
+        }
       }
     } catch (err) {
       console.error("CRITICAL APPINIT ERROR:", err);
@@ -437,10 +515,10 @@ class VerdictApp {
       this.mockRecruiters = JSON.parse(savedRecruiters);
     } else {
       this.mockRecruiters = [
-        { id: 'REC-GGL', name: 'Google India', focus: 'CSE', email: 'campus@google.com' },
-        { id: 'REC-LNT', name: 'L&T Construction', focus: 'Civil', email: 'hiring@lntech.com' },
-        { id: 'REC-MSF', name: 'Microsoft Campus Hiring', focus: 'CSE', email: 'careers@microsoft.com' },
-        { id: 'REC-TCE', name: 'Tata Consulting Engineers', focus: 'Civil', email: 'talents@tce.co.in' }
+        { id: 'REC-GGL', name: 'Google India', focus: 'CSE', email: 'campus@google.com', unlockedColleges: {}, seasonPassActive: false },
+        { id: 'REC-LNT', name: 'L&T Construction', focus: 'Civil', email: 'hiring@lntech.com', unlockedColleges: {}, seasonPassActive: false },
+        { id: 'REC-MSF', name: 'Microsoft Campus Hiring', focus: 'CSE', email: 'careers@microsoft.com', unlockedColleges: {}, seasonPassActive: false },
+        { id: 'REC-TCE', name: 'Tata Consulting Engineers', focus: 'Civil', email: 'talents@tce.co.in', unlockedColleges: {}, seasonPassActive: false }
       ];
       localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
     }
@@ -2914,7 +2992,10 @@ class VerdictApp {
     } else if (!this.selectedRecruiterCollegeName) {
       if (loginContainer) loginContainer.style.display = 'none';
       if (dashboardContainer) dashboardContainer.style.display = 'none';
-      if (selectionContainer) selectionContainer.style.display = 'block';
+      if (selectionContainer) {
+        selectionContainer.style.display = 'block';
+        this.renderRecruiterColleges();
+      }
     } else {
       if (loginContainer) loginContainer.style.display = 'none';
       if (selectionContainer) selectionContainer.style.display = 'none';
@@ -2943,12 +3024,16 @@ class VerdictApp {
     window.diagLog(`selectRecruiterCollege called for ${collegeName}`);
     if (collegeName === 'VNIT Nagpur') {
       const isAlreadyUnlocked = !!(this.currentRecruiter && this.currentRecruiter.unlockedColleges && this.currentRecruiter.unlockedColleges[collegeName]);
-      window.diagLog(`Already unlocked: ${isAlreadyUnlocked}`);
-      if (isAlreadyUnlocked) {
+      const hasSeasonPass = !!(this.currentRecruiter && this.currentRecruiter.seasonPassActive);
+      window.diagLog(`Already unlocked: ${isAlreadyUnlocked}, Season Pass: ${hasSeasonPass}`);
+
+      if (isAlreadyUnlocked || hasSeasonPass) {
+        // Pass is active — go straight to dashboard, no payment
         this.selectedRecruiterCollegeName = collegeName;
         window.diagLog(`Setting selectedRecruiterCollegeName to ${collegeName}`);
         this.initRecruiterPortal();
       } else {
+        // No pass active — show payment checkout
         window.diagLog(`Opening checkout for ${collegeName}`);
         this.openCheckout({
           planName: `Base Drive Access — ${collegeName}`,
@@ -2968,6 +3053,9 @@ class VerdictApp {
               localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
               window.diagLog(`Saved updated mockRecruiters database`);
             }
+
+            // Also persist via dedicated key
+            localStorage.setItem('recruiter_unlocked_colleges_' + this.currentRecruiter.id, JSON.stringify(this.currentRecruiter.unlockedColleges));
             
             this.selectedRecruiterCollegeName = collegeName;
             window.diagLog(`Callback: set selectedRecruiterCollegeName to ${collegeName}`);
@@ -3082,6 +3170,16 @@ class VerdictApp {
       } else {
         this.currentRecruiter.selectedOffice = recruiter.selectedOffice || 'Corporate Office';
       }
+      
+      const unlockedKey = 'recruiter_unlocked_colleges_' + recruiter.id;
+      const savedUnlocked = localStorage.getItem(unlockedKey);
+      if (savedUnlocked) {
+        this.currentRecruiter.unlockedColleges = JSON.parse(savedUnlocked);
+      } else {
+        this.currentRecruiter.unlockedColleges = this.currentRecruiter.unlockedColleges || {};
+      }
+      this.currentRecruiter.seasonPassActive = localStorage.getItem('recruiter_season_pass_' + recruiter.id) === 'true' || !!recruiter.seasonPassActive;
+
       localStorage.setItem('currentRecruiterId', recruiter.id);
       localStorage.setItem('currentRecruiterOffice', this.currentRecruiter.selectedOffice);
       this.initRecruiterPortal();
@@ -3112,7 +3210,9 @@ class VerdictApp {
       id: id,
       focus: focus,
       email: email,
-      selectedOffice: office || 'Corporate Office'
+      selectedOffice: office || 'Corporate Office',
+      unlockedColleges: {},
+      seasonPassActive: false
     };
 
     if (!this.devBypass) {
@@ -4165,66 +4265,119 @@ class VerdictApp {
     const badgeContainer = document.getElementById('college-active-plan-badge-container');
     if (!container) return;
 
-    if (this.currentCollege.sponsoredTestingActive) {
-      if (badgeContainer) {
-        badgeContainer.innerHTML = `<span class="badge badge-green" style="font-size: 13px; padding: 6px 14px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active Plan: ${this.currentCollege.sponsoredTier || 'Campus Pack'}</span>`;
-      }
-      container.innerHTML = `
-        <div class="card" style="padding: 24px; background: rgba(16, 185, 129, 0.03); border: 1px dashed var(--accent-green); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
-          <div>
-            <span class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px; display: inline-block;">Active Subscription</span>
-            <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #fff;">Sponsored Testing: ${this.currentCollege.sponsoredTier || 'Campus Pack'}</h3>
-            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Unlimited verification tests are currently 100% free for all students registered at ${this.currentCollege.name}.</p>
-          </div>
-          <div style="font-size: 12px; color: var(--text-muted); font-style: italic;">Season Pass Active</div>
-        </div>
-      `;
-    } else {
-      if (badgeContainer) {
+    const isActive = !!this.currentCollege.sponsoredTestingActive;
+    const activeTier = this.currentCollege.sponsoredTier;
+
+    // Update the dynamic dashboard badge
+    if (badgeContainer) {
+      if (isActive) {
+        badgeContainer.innerHTML = `<span class="badge badge-green" style="font-size: 13px; padding: 6px 14px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active Plan: ${activeTier}</span>`;
+      } else {
         badgeContainer.innerHTML = `<span class="badge badge-muted" style="font-size: 13px; padding: 6px 14px; font-weight: 700; border: 1px solid var(--border-color);">No Active Plan</span>`;
       }
-      container.innerHTML = `
-        <div class="card" style="padding: 24px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.01); margin-bottom: 24px;">
-          <div style="margin-bottom: 20px;">
-            <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #fff;">Activate Sponsored Testing Subscription</h3>
-            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Sponsor technical verification testing fees for your batch to eliminate the financial barrier for students.</p>
-          </div>
-          
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-            <!-- Tier 1 -->
-            <div class="card" style="padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
-              <div>
-                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Starter Tier</strong>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Up to 100 students verification</p>
-                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
-              </div>
-              <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Starter Tier', '₹XX,XXX/season (TBD)')">Activate Starter</button>
-            </div>
+    }
 
-            <!-- Tier 2 -->
-            <div class="card" style="padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
-              <div>
-                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Growth Tier</strong>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Up to 500 students verification</p>
-                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
-              </div>
-              <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Growth Tier', '₹XX,XXX/season (TBD)')">Activate Growth</button>
-            </div>
+    const tiers = [
+      { index: 0, key: 'Starter Tier', price: '₹XX,XXX/season (TBD)', desc: 'Up to 100 students verification' },
+      { index: 1, key: 'Growth Tier', price: '₹XX,XXX/season (TBD)', desc: 'Up to 500 students verification' },
+      { index: 2, key: 'Full Campus Tier', price: '₹XX,XXX/season (TBD)', desc: 'Unlimited student verification', highlight: true }
+    ];
 
-            <!-- Tier 3 -->
-            <div class="card" style="padding: 16px; border: 2px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative;">
-              <span class="badge badge-green" style="position: absolute; top: -10px; right: 10px; font-size: 8px; padding: 2px 6px;">Best Value</span>
-              <div>
-                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Full Campus Tier</strong>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Unlimited student verification</p>
-                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
-              </div>
-              <button class="btn btn-primary" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Full Campus Tier', '₹XX,XXX/season (TBD)')">Activate Campus</button>
+    const activeTierObj = tiers.find(t => t.key === activeTier);
+    const activeIndex = activeTierObj ? activeTierObj.index : -1;
+
+    let tiersHtml = '';
+    tiers.forEach(tier => {
+      const isThisActive = isActive && (activeTier === tier.key);
+      const isHigher = isActive && (tier.index > activeIndex);
+      const isLowerOrSameOther = isActive && (tier.index < activeIndex) && (activeTier !== tier.key);
+      
+      let cardStyle = 'padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative; transition: all 0.2s ease;';
+      if (tier.highlight && !isLowerOrSameOther) {
+        cardStyle = 'padding: 16px; border: 2px solid var(--accent-cyan); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative; transition: all 0.2s ease;';
+      }
+      if (isLowerOrSameOther) {
+        cardStyle += ' opacity: 0.4; filter: grayscale(0.8); pointer-events: none; cursor: not-allowed;';
+      } else if (isThisActive) {
+        cardStyle += ' border: 2px solid var(--accent-green);';
+      }
+
+      let buttonHtml = '';
+      if (isThisActive) {
+        buttonHtml = `
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="background: rgba(16, 185, 129, 0.1); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); text-align: center; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Active Plan
             </div>
+            <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%; border-color: rgba(239, 68, 68, 0.4); color: #ef4444;" onclick="app.cancelCollegeSponsoredPlan()">Cancel Plan</button>
           </div>
+        `;
+      } else if (isLowerOrSameOther) {
+        buttonHtml = `
+          <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%; opacity: 0.5; cursor: not-allowed;" disabled>Unavailable</button>
+        `;
+      } else if (isHigher) {
+        buttonHtml = `
+          <button class="btn btn-primary" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('${tier.key}', '${tier.price}')">Upgrade Tier</button>
+        `;
+      } else {
+        const btnClass = tier.highlight ? 'btn-primary' : 'btn-outline';
+        buttonHtml = `
+          <button class="btn ${btnClass}" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('${tier.key}', '${tier.price}')">Activate ${tier.key.split(' ')[0]}</button>
+        `;
+      }
+
+      let badgeHtml = '';
+      if (tier.highlight && !isLowerOrSameOther && !isThisActive) {
+        badgeHtml = `<span class="badge badge-green" style="position: absolute; top: -10px; right: 10px; font-size: 8px; padding: 2px 6px;">Best Value</span>`;
+      } else if (isThisActive) {
+        badgeHtml = `<span class="badge badge-green" style="position: absolute; top: -10px; right: 10px; font-size: 8px; padding: 2px 6px;">Active</span>`;
+      }
+
+      tiersHtml += `
+        <div class="card" style="${cardStyle}">
+          ${badgeHtml}
+          <div>
+            <strong style="color: ${isThisActive ? 'var(--accent-green)' : 'var(--accent-cyan)'}; font-size: 14px; display: block; margin-bottom: 4px;">${tier.key}</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">${tier.desc}</p>
+            <div style="font-size: 18px; font-weight: 800; color: #fff;">${tier.price.split(' ')[0]} <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
+          </div>
+          ${buttonHtml}
         </div>
       `;
-    }
+    });
+
+    // Add cancel plan helper method to class context if not present
+    this.cancelCollegeSponsoredPlan = () => {
+      if (confirm("Are you sure you want to cancel your sponsored testing subscription?")) {
+        this.currentCollege.sponsoredTestingActive = false;
+        this.currentCollege.sponsoredTier = null;
+
+        // Persist
+        const idx = this.mockColleges.findIndex(c => c.code === this.currentCollege.code);
+        if (idx >= 0) {
+          this.mockColleges[idx].sponsoredTestingActive = false;
+          this.mockColleges[idx].sponsoredTier = null;
+          localStorage.setItem('mockColleges', JSON.stringify(this.mockColleges));
+        }
+
+        this.renderCollegeSubscriptionState();
+      }
+    };
+
+    container.innerHTML = `
+      <div class="card" style="padding: 24px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.01);">
+        <div style="margin-bottom: 20px;">
+          <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #fff;">Sponsored Testing Subscription</h3>
+          <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Sponsor technical verification testing fees for your batch to eliminate the financial barrier for students.</p>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+          ${tiersHtml}
+        </div>
+      </div>
+    `;
   }
 
   purchaseCollegeSponsoredTier(tierName, price) {
@@ -4246,6 +4399,231 @@ class VerdictApp {
         this.renderCollegeSubscriptionState();
       }
     });
+  }
+
+  renderRecruiterPlans() {
+    const container = document.getElementById('recruiter-plans-container');
+    if (!container) return;
+
+    const hasSeasonPass = !!(this.currentRecruiter && this.currentRecruiter.seasonPassActive);
+    const hasPremium = !!(this.currentRecruiter && this.currentRecruiter.premiumActive);
+    const hasAnySingleCollege = !!(this.currentRecruiter && this.currentRecruiter.unlockedColleges && Object.keys(this.currentRecruiter.unlockedColleges).length > 0);
+
+    // Determine current active tier level: 0=none, 1=single-college, 2=season pass, 3=premium
+    let activeTier = 0;
+    if (hasPremium) activeTier = 3;
+    else if (hasSeasonPass) activeTier = 2;
+    else if (hasAnySingleCollege) activeTier = 1;
+
+    // --- Single-College Drive card ---
+    let singleStyle, singleBadge, singleButton;
+    if (activeTier >= 2) {
+      // Higher tier active — gray out
+      singleStyle = 'padding: 24px; border: 1px solid var(--border-color); opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed;';
+      singleBadge = '<span class="badge badge-muted" style="font-size: 10px; padding: 4px 8px;">₹X,XXX (TBD)</span>';
+      singleButton = '<button class="btn btn-outline" disabled style="width: 100%; opacity: 0.5; cursor: not-allowed;">Unavailable</button>';
+    } else if (activeTier === 1) {
+      // This tier is active
+      singleStyle = 'padding: 24px; border: 2px solid var(--accent-green); background: rgba(16, 185, 129, 0.02);';
+      singleBadge = '<span class="badge badge-green" style="font-size: 10px; padding: 4px 10px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active</span>';
+      singleButton = '<button class="btn btn-outline" disabled style="width: 100%; border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); cursor: not-allowed;"><span style="margin-right: 4px;">✓</span> Current Plan</button>';
+    } else {
+      // No plan active
+      singleStyle = 'padding: 24px; border: 1px solid var(--border-color);';
+      singleBadge = '<span class="badge badge-muted" style="font-size: 10px; padding: 4px 8px;">₹X,XXX (TBD)</span>';
+      singleButton = '<button class="btn btn-outline" disabled style="width: 100%; cursor: default; opacity: 0.7;">Select Drive Below</button>';
+    }
+
+    // --- Season Pass card ---
+    let seasonStyle, seasonBadge, seasonButton;
+    if (activeTier === 3) {
+      // Premium active — gray out season pass
+      seasonStyle = 'padding: 24px; border: 1px solid var(--border-color); opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed;';
+      seasonBadge = '<span class="badge badge-muted" style="font-size: 10px; padding: 4px 8px;">₹XX,XXX/season (TBD)</span>';
+      seasonButton = '<button class="btn btn-outline" disabled style="width: 100%; opacity: 0.5; cursor: not-allowed;">Unavailable</button>';
+    } else if (activeTier === 2) {
+      // Season Pass is active
+      seasonStyle = 'padding: 24px; border: 2px solid var(--accent-green); background: rgba(16, 185, 129, 0.02);';
+      seasonBadge = '<span class="badge badge-green" style="font-size: 10px; padding: 4px 10px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active Plan</span>';
+      seasonButton = '<button class="btn btn-outline" disabled style="width: 100%; border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); cursor: not-allowed;"><span style="margin-right: 4px;">✓</span> Active Plan</button>';
+    } else if (activeTier === 1) {
+      // Lower tier active — show upgrade button
+      seasonStyle = 'padding: 24px; border: 2px solid var(--accent-cyan);';
+      seasonBadge = '<span class="badge badge-cyan" style="font-size: 10px; padding: 4px 8px;">₹XX,XXX/season (TBD)</span>';
+      seasonButton = '<button class="btn btn-primary" onclick="app.purchaseRecruiterSeasonPass()" style="width: 100%;">⬆ Upgrade to Season Pass</button>';
+    } else {
+      // No plan — purchase
+      seasonStyle = 'padding: 24px; border: 1px solid var(--border-color);';
+      seasonBadge = '<span class="badge badge-cyan" style="font-size: 10px; padding: 4px 8px;">₹XX,XXX/season (TBD)</span>';
+      seasonButton = '<button class="btn btn-primary" onclick="app.purchaseRecruiterSeasonPass()" style="width: 100%;">Purchase Season Pass</button>';
+    }
+
+    // --- AI Premium card ---
+    let premiumStyle, premiumBadge, premiumButton;
+    if (activeTier === 3) {
+      // Premium is active
+      premiumStyle = 'padding: 24px; border: 2px solid var(--accent-green); background: rgba(16, 185, 129, 0.02); position: relative;';
+      premiumBadge = '<span class="badge badge-green" style="font-size: 10px; padding: 4px 10px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active Plan</span>';
+      premiumButton = '<button class="btn btn-outline" disabled style="width: 100%; border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); cursor: not-allowed;"><span style="margin-right: 4px;">✓</span> Active Plan</button>';
+    } else if (activeTier === 2) {
+      // Season Pass active — can upgrade to premium
+      premiumStyle = 'padding: 24px; border: 2px solid var(--accent-cyan); position: relative;';
+      premiumBadge = '<span class="badge badge-cyan" style="font-size: 10px; padding: 4px 8px;">₹XX,XXX/season (TBD)</span>';
+      premiumButton = '<button class="btn btn-primary" onclick="app.purchaseRecruiterPremium()" style="width: 100%;">⬆ Upgrade to Premium</button>';
+    } else {
+      // No qualifying plan — disabled
+      premiumStyle = 'padding: 24px; opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed; border: 1px solid var(--border-color); position: relative;';
+      premiumBadge = '<span class="badge badge-muted">Requires Season Pass</span>';
+      premiumButton = '<button class="btn btn-primary" disabled style="width: 100%; cursor: not-allowed;">Unavailable</button>';
+    }
+
+    container.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+        <!-- Single College Drive Access -->
+        <div class="card" style="${singleStyle}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <h4 style="font-size: 16px; color: #fff; margin-bottom: 0;">Single-College Drive</h4>
+            ${singleBadge}
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Unlocks verified student data roster for a single selected college drive.</p>
+          ${singleButton}
+        </div>
+
+        <!-- Season Pass -->
+        <div class="card" style="${seasonStyle}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <h4 style="font-size: 16px; color: #fff; margin-bottom: 0;">Season Pass</h4>
+            ${seasonBadge}
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Unlocks sorting and student data access across all partner colleges for the drive duration.</p>
+          ${seasonButton}
+        </div>
+
+        <!-- AI Cross-College Matching + Full Details (Premium) -->
+        <div class="card" style="${premiumStyle}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <h4 style="font-size: 16px; color: #fff; margin-bottom: 0;">AI Matching + Details</h4>
+            ${premiumBadge}
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">AI-based cross-college matching & full student detail access. Top-tier premium plan.</p>
+          ${premiumButton}
+        </div>
+      </div>
+    `;
+  }
+
+  purchaseRecruiterSeasonPass() {
+    this.openCheckout({
+      planName: "Season Pass",
+      price: "₹XX,XXX/season (TBD)",
+      callback: () => {
+        if (!this.currentRecruiter) return;
+        this.currentRecruiter.seasonPassActive = true;
+
+        // Persist to database array & localStorage
+        const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
+        if (idx >= 0) {
+          this.mockRecruiters[idx].seasonPassActive = true;
+          localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
+        }
+
+        // Dedicated persistence key as defensive fallback
+        localStorage.setItem('recruiter_season_pass_' + this.currentRecruiter.id, 'true');
+
+        this.renderRecruiterColleges();
+      }
+    });
+  }
+
+  purchaseRecruiterPremium() {
+    this.openCheckout({
+      planName: "AI Matching + Full Details (Premium)",
+      price: "₹XX,XXX/season (TBD)",
+      callback: () => {
+        if (!this.currentRecruiter) return;
+        this.currentRecruiter.premiumActive = true;
+        // Premium implicitly includes Season Pass access
+        this.currentRecruiter.seasonPassActive = true;
+
+        // Persist to database array & localStorage
+        const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
+        if (idx >= 0) {
+          this.mockRecruiters[idx].premiumActive = true;
+          this.mockRecruiters[idx].seasonPassActive = true;
+          localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
+        }
+
+        // Dedicated persistence keys
+        localStorage.setItem('recruiter_premium_' + this.currentRecruiter.id, 'true');
+        localStorage.setItem('recruiter_season_pass_' + this.currentRecruiter.id, 'true');
+
+        this.renderRecruiterColleges();
+      }
+    });
+  }
+
+  renderRecruiterColleges() {
+    this.renderRecruiterPlans();
+
+    const grid = document.getElementById('recruiter-college-grid');
+    if (!grid) return;
+
+    const isVnitUnlocked = !!(
+      (this.currentRecruiter && this.currentRecruiter.unlockedColleges && this.currentRecruiter.unlockedColleges['VNIT Nagpur']) ||
+      (this.currentRecruiter && this.currentRecruiter.seasonPassActive)
+    );
+
+    let vnitCardStyle = 'padding: 24px; cursor: pointer; border: 1px solid var(--border-color); transition: all 0.2s ease;';
+    let vnitBadgeHtml = '<span class="badge badge-cyan" style="font-size: 10px; padding: 4px 8px;">₹X,XXX (TBD)</span>';
+    let vnitActionText = 'Payment Required — Click to Purchase Access';
+
+    if (isVnitUnlocked) {
+      vnitCardStyle = 'padding: 24px; cursor: pointer; border: 2px solid var(--accent-green); background: rgba(16, 185, 129, 0.02); transition: all 0.2s ease;';
+      vnitBadgeHtml = '<span class="badge badge-green" style="font-size: 10px; padding: 4px 10px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Access Active</span>';
+      vnitActionText = 'Access Granted — Click to Enter Dashboard';
+    }
+
+    grid.innerHTML = `
+      <!-- VNIT Nagpur -->
+      <div class="card" onclick="app.selectRecruiterCollege('VNIT Nagpur')" style="${vnitCardStyle}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <h3 style="font-size: 18px; color: #fff; margin-bottom: 0;">VNIT Nagpur</h3>
+          ${vnitBadgeHtml}
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Visvesvaraya National Institute of Technology. Verified student profiles roster is available for recruitment drives.</p>
+        <div style="font-size: 11px; color: ${isVnitUnlocked ? 'var(--accent-green)' : 'var(--text-muted)'}; font-weight: ${isVnitUnlocked ? '700' : 'normal'};">${vnitActionText}</div>
+      </div>
+
+      <!-- BITS Pilani -->
+      <div class="card" style="padding: 24px; opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed; border: 1px solid var(--border-color); pointer-events: none;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">BITS Pilani</h3>
+          <span class="badge badge-muted">Coming Soon</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Birla Institute of Technology and Science. Integration in progress.</p>
+        <div style="font-size: 11px; color: var(--text-muted);">Unavailable</div>
+      </div>
+
+      <!-- SRM University -->
+      <div class="card" style="padding: 24px; opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed; border: 1px solid var(--border-color); pointer-events: none;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">SRM University</h3>
+          <span class="badge badge-muted">Not Yet Onboarded</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">SRM Institute of Science and Technology. Onboarding scheduled for Q3.</p>
+        <div style="font-size: 11px; color: var(--text-muted);">Unavailable</div>
+      </div>
+
+      <!-- Presidency University -->
+      <div class="card" style="padding: 24px; opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed; border: 1px solid var(--border-color); pointer-events: none;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <h3 style="font-size: 18px; color: var(--text-secondary); margin-bottom: 0;">Presidency University</h3>
+          <span class="badge badge-muted">Coming Soon</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Presidency University. Scheduled drive onboarding active next week.</p>
+        <div style="font-size: 11px; color: var(--text-muted);">Unavailable</div>
+      </div>
+    `;
   }
 }
 
