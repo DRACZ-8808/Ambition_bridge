@@ -939,9 +939,16 @@ class VerdictApp {
 
     filtered.forEach(skill => {
       const btn = document.createElement('button');
-      btn.className = 'skill-pill-btn';
-      btn.innerText = `+ ${skill.name}`;
-      btn.onclick = () => this.proposeRegisterSkill(skill.key);
+      if (skill.domain === 'civil') {
+        btn.className = 'skill-pill-btn';
+        btn.style.opacity = '0.6';
+        btn.style.cursor = 'not-allowed';
+        btn.innerHTML = `${skill.name} <span class="badge badge-muted" style="font-size: 8px; padding: 1px 4px; margin-left: 6px; pointer-events: none;">Coming Soon</span>`;
+      } else {
+        btn.className = 'skill-pill-btn';
+        btn.innerText = `+ ${skill.name}`;
+        btn.onclick = () => this.proposeRegisterSkill(skill.key);
+      }
       container.appendChild(btn);
     });
 
@@ -2207,10 +2214,23 @@ class VerdictApp {
     const thead = document.getElementById('recruiter-table-thead') || document.querySelector('#recruiter-dashboard-container table thead');
     if (!tbody || !thead) return;
 
-    tbody.innerHTML = '';
-
     const splitToggle = document.getElementById('recruiter-split-skills-toggle');
     const isSplit = splitToggle ? splitToggle.checked : false;
+
+    // Show initial loading skeleton/spinner to prevent premature empty table
+    if (!this.mockStudents || this.mockStudents.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="${isSplit ? 8 : 5}" style="text-align: center; padding: 40px;">
+            <div style="display: inline-block; width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.1); border-radius: 50%; border-top-color: var(--accent-cyan); animation: spin 1s linear infinite;"></div>
+            <div style="margin-top: 12px; font-size: 13px; color: var(--text-secondary); font-weight: 500;">Loading student profiles...</div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = '';
 
     // 1. Update the table headers dynamically
     if (isSplit) {
@@ -2242,12 +2262,15 @@ class VerdictApp {
       // Flat list of student skills
       const flatList = [];
       this.mockStudents.forEach(student => {
-        Object.keys(student.skills).forEach(skillKey => {
-          flatList.push({
-            student: student,
-            skillKey: skillKey,
-            skill: student.skills[skillKey]
-          });
+        Object.keys(student.skills || {}).forEach(skillKey => {
+          const skillObj = this.allAvailableSkills.find(s => s.key === skillKey);
+          if (skillObj && skillObj.domain === 'cse') {
+            flatList.push({
+              student: student,
+              skillKey: skillKey,
+              skill: student.skills[skillKey]
+            });
+          }
         });
       });
 
@@ -2287,43 +2310,62 @@ class VerdictApp {
         tbody.appendChild(tr);
       });
     } else {
-      // Fused list of students
-      const activeStudents = this.mockStudents.filter(student => Object.keys(student.skills || {}).length > 0);
+      // Fused list of students (aggregation logic)
+      try {
+        const activeStudents = [...this.mockStudents];
 
-      // Read sorting choice
-      const sortSelect = document.getElementById('sort-candidates-select');
-      const sortVal = sortSelect ? sortSelect.value : 'CGPA_DESC';
+        // Read sorting choice
+        const sortSelect = document.getElementById('sort-candidates-select');
+        const sortVal = sortSelect ? sortSelect.value : 'CGPA_DESC';
 
-      if (sortVal === 'CGPA_DESC') {
-        activeStudents.sort((a, b) => b.cgpa - a.cgpa);
-      } else if (sortVal === 'CGPA_ASC') {
-        activeStudents.sort((a, b) => a.cgpa - b.cgpa);
+        if (sortVal === 'CGPA_DESC') {
+          activeStudents.sort((a, b) => b.cgpa - a.cgpa);
+        } else if (sortVal === 'CGPA_ASC') {
+          activeStudents.sort((a, b) => a.cgpa - b.cgpa);
+        }
+
+        // Render fused candidate rows
+        activeStudents.forEach(student => {
+          const skillKeys = Object.keys(student.skills || {}).filter(skillKey => {
+            const skillObj = this.allAvailableSkills.find(s => s.key === skillKey);
+            return skillObj && skillObj.domain === 'cse';
+          });
+          const tr = document.createElement('tr');
+          tr.id = `candidate-row-${student.id}`;
+
+          // Build clickable skill tags with combined scores
+          let skillBadgesHtml = '';
+          let actionBtn = '';
+          if (skillKeys.length > 0) {
+            skillBadgesHtml = skillKeys.map(skillKey => {
+              const skill = student.skills[skillKey];
+              const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
+              return `<span class="badge badge-blue" style="cursor: pointer; margin-right: 6px; margin-bottom: 4px; display: inline-block;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
+            }).join('');
+            
+            actionBtn = `<button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKeys[0]}')">View Detail</button>`;
+          } else {
+            skillBadgesHtml = `<span class="badge badge-muted">Not Verified</span>`;
+            actionBtn = `<button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px; opacity: 0.5; cursor: not-allowed;" disabled>No Details</button>`;
+          }
+
+          tr.innerHTML = `
+            <td><strong>${student.name}</strong></td>
+            <td>${student.branch}</td>
+            <td>${student.cgpa.toFixed(2)}</td>
+            <td>${skillBadgesHtml}</td>
+            <td>
+              ${actionBtn}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Aggregation/fused rendering failed in Recruiter Dashboard, falling back to split view:", err);
+        const sortSelect = document.getElementById('sort-candidates-select');
+        const sortVal = sortSelect ? sortSelect.value : 'CGPA_DESC';
+        this.renderCandidateTableFallbackSplit(this.mockStudents, tbody, thead, sortVal);
       }
-
-      // Render fused candidate rows
-      activeStudents.forEach(student => {
-        const skillKeys = Object.keys(student.skills || {});
-        const tr = document.createElement('tr');
-        tr.id = `candidate-row-${student.id}`;
-
-        // Build clickable skill tags with combined scores
-        const skillBadgesHtml = skillKeys.map(skillKey => {
-          const skill = student.skills[skillKey];
-          const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
-          return `<span class="badge badge-blue" style="cursor: pointer; margin-right: 6px; margin-bottom: 4px; display: inline-block;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
-        }).join('');
-
-        tr.innerHTML = `
-          <td><strong>${student.name}</strong></td>
-          <td>${student.branch}</td>
-          <td>${student.cgpa.toFixed(2)}</td>
-          <td>${skillBadgesHtml}</td>
-          <td>
-            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKeys[0]}')">View Detail</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
     }
 
     // Run filter immediately in case a search query is active
@@ -2332,8 +2374,11 @@ class VerdictApp {
 
   // Filter recruiter candidate lists based on branch or search text
   filterCandidates() {
-    const query = document.getElementById('search-candidate-input').value.toLowerCase();
-    const branchFilter = document.getElementById('filter-branch-select').value;
+    const searchInput = document.getElementById('search-candidate-input');
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+    const branchSelect = document.getElementById('filter-branch-select');
+    const branchFilter = branchSelect ? branchSelect.value : 'ALL';
 
     const splitToggle = document.getElementById('recruiter-split-skills-toggle');
     const isSplit = splitToggle ? splitToggle.checked : false;
@@ -2368,6 +2413,69 @@ class VerdictApp {
           row.style.display = 'none';
         }
       }
+    });
+  }
+
+  renderCandidateTableFallbackSplit(activeStudents, tbody, thead, sortVal) {
+    // 1. Force thead columns to match split view
+    thead.innerHTML = `
+      <tr>
+        <th>Student Name</th>
+        <th>Branch</th>
+        <th>CGPA</th>
+        <th>Skill Claim</th>
+        <th>Combined Score</th>
+        <th>Evidence Score</th>
+        <th>Test Score</th>
+        <th>Action</th>
+      </tr>
+    `;
+
+    // 2. Build flat list of student skills
+    const flatList = [];
+    activeStudents.forEach(student => {
+      Object.keys(student.skills || {}).forEach(skillKey => {
+        const skillObj = this.allAvailableSkills.find(s => s.key === skillKey);
+        if (skillObj && skillObj.domain === 'cse') {
+          flatList.push({
+            student: student,
+            skillKey: skillKey,
+            skill: student.skills[skillKey]
+          });
+        }
+      });
+    });
+
+    // Sort split list
+    if (sortVal === 'CGPA_DESC') {
+      flatList.sort((a, b) => b.student.cgpa - a.student.cgpa || b.skill.combinedScore - a.skill.combinedScore);
+    } else if (sortVal === 'CGPA_ASC') {
+      flatList.sort((a, b) => a.student.cgpa - b.student.cgpa || b.skill.combinedScore - a.skill.combinedScore);
+    } else {
+      flatList.sort((a, b) => b.skill.combinedScore - a.skill.combinedScore);
+    }
+
+    // Render split rows
+    flatList.forEach(item => {
+      const { student, skillKey, skill } = item;
+      const tr = document.createElement('tr');
+      tr.id = `candidate-row-${student.id}-${skillKey}`;
+
+      const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
+
+      tr.innerHTML = `
+        <td><strong>${student.name}</strong></td>
+        <td>${student.branch}</td>
+        <td>${student.cgpa.toFixed(2)}</td>
+        <td><span class="badge badge-blue" style="cursor: pointer;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()}</span></td>
+        <td><strong style="color: var(--accent-cyan); font-size: 15px;">${skill.combinedScore}</strong></td>
+        <td>${skill.evidenceScore}</td>
+        <td>${skill.testScore}</td>
+        <td>
+          <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')">View Detail</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
     });
   }
 
@@ -2645,13 +2753,21 @@ class VerdictApp {
   initRecruiterPortal() {
     const loginContainer = document.getElementById('recruiter-login-container');
     const dashboardContainer = document.getElementById('recruiter-dashboard-container');
+    const selectionContainer = document.getElementById('recruiter-college-selection-container');
 
     if (!this.currentRecruiter) {
       if (loginContainer) loginContainer.style.display = 'block';
       if (dashboardContainer) dashboardContainer.style.display = 'none';
+      if (selectionContainer) selectionContainer.style.display = 'none';
+      this.selectedRecruiterCollegeName = null;
       this.populateRecruiterLoginDropdown();
+    } else if (!this.selectedRecruiterCollegeName) {
+      if (loginContainer) loginContainer.style.display = 'none';
+      if (dashboardContainer) dashboardContainer.style.display = 'none';
+      if (selectionContainer) selectionContainer.style.display = 'block';
     } else {
       if (loginContainer) loginContainer.style.display = 'none';
+      if (selectionContainer) selectionContainer.style.display = 'none';
       if (dashboardContainer) dashboardContainer.style.display = 'grid';
 
       // Update sidebar details
@@ -2670,6 +2786,13 @@ class VerdictApp {
 
       this.showRecruiterTab(this.currentRecruiterTab);
       this.renderCandidateTable();
+    }
+  }
+
+  selectRecruiterCollege(collegeName) {
+    if (collegeName === 'VNIT Nagpur') {
+      this.selectedRecruiterCollegeName = collegeName;
+      this.initRecruiterPortal();
     }
   }
 
@@ -2835,6 +2958,7 @@ class VerdictApp {
 
   logoutRecruiter() {
     this.currentRecruiter = null;
+    this.selectedRecruiterCollegeName = null;
     localStorage.removeItem('currentRecruiterId');
     localStorage.removeItem('currentRecruiterOffice');
     this.initRecruiterPortal();
@@ -2885,6 +3009,22 @@ class VerdictApp {
     const thead = document.querySelector('#college-view .data-table thead');
     if (!tbody || !thead) return;
 
+    const splitToggle = document.getElementById('college-split-skills-toggle');
+    const isSplit = splitToggle ? splitToggle.checked : false;
+
+    // Show initial loading skeleton/spinner to prevent premature empty table
+    if (!this.mockStudents || this.mockStudents.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="${isSplit ? 9 : 6}" style="text-align: center; padding: 40px;">
+            <div style="display: inline-block; width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.1); border-radius: 50%; border-top-color: var(--accent-cyan); animation: spin 1s linear infinite;"></div>
+            <div style="margin-top: 12px; font-size: 13px; color: var(--text-secondary); font-weight: 500;">Loading student profiles...</div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
     // 1. Retrieve current filter inputs
     const searchInput = document.getElementById('college-search-input');
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -2894,9 +3034,6 @@ class VerdictApp {
 
     const sortSelect = document.getElementById('college-sort-select');
     const sortVal = sortSelect ? sortSelect.value : 'CGPA_DESC';
-
-    const splitToggle = document.getElementById('college-split-skills-toggle');
-    const isSplit = splitToggle ? splitToggle.checked : false;
 
     // 2. Clear tables
     tbody.innerHTML = '';
@@ -3027,71 +3164,171 @@ class VerdictApp {
 
     } else {
       // Fused mode: One row per student.
-      if (sortVal === 'CGPA_DESC') {
-        filteredStudents.sort((a, b) => b.cgpa - a.cgpa);
-      } else if (sortVal === 'CGPA_ASC') {
-        filteredStudents.sort((a, b) => a.cgpa - b.cgpa);
-      } else if (sortVal === 'COMBINED_DESC') {
-        const getHighestScore = (s) => {
-          const keys = Object.keys(s.skills || {});
-          return keys.length > 0 ? Math.max(...keys.map(k => s.skills[k].combinedScore || 0)) : 0;
-        };
-        filteredStudents.sort((a, b) => getHighestScore(b) - getHighestScore(a));
-      }
-
-      // Render fused rows
-      filteredStudents.forEach(student => {
-        const skillKeys = Object.keys(student.skills || {});
-        
-        // Build small tags for verified skills
-        const skillBadgesHtml = skillKeys.length > 0 ? skillKeys.map(k => {
-          const skill = student.skills[k];
-          const isVerified = skill.verified && skill.testLogs;
-          if (isVerified) {
-            return `<span class="badge badge-green" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
-          } else {
-            // registered but not verified
-            return `<span class="badge badge-blue" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (Pending)</span>`;
-          }
-        }).join('') : `<span class="badge badge-muted">None</span>`;
-
-        let statusBadge = "";
-        const flaggedCount = skillKeys.filter(k => student.skills[k] && student.skills[k].flagged).length;
-        if (flaggedCount > 0) {
-          statusBadge = `<span class="badge" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: bold;">Flagged (${flaggedCount})</span>`;
-        } else if (skillKeys.length === 0) {
-          statusBadge = '<span class="badge badge-muted">Not Verified</span>';
-        } else {
-          const hasSkipped = skillKeys.some(k => {
-            const s = student.skills[k];
-            return s && (s.repoUrl === 'SKIPPED' || s.evidenceStatus === 'SKIPPED');
-          });
-          const allVerified = skillKeys.every(k => {
-            const s = student.skills[k];
-            return s && s.verified && s.testLogs;
-          });
-
-          if (allVerified) {
-            statusBadge = '<span class="badge badge-green">Verified</span>';
-          } else if (hasSkipped) {
-            statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
-          } else {
-            statusBadge = '<span class="badge badge-blue">Registered</span>';
-          }
+      try {
+        if (sortVal === 'CGPA_DESC') {
+          filteredStudents.sort((a, b) => b.cgpa - a.cgpa);
+        } else if (sortVal === 'CGPA_ASC') {
+          filteredStudents.sort((a, b) => a.cgpa - b.cgpa);
+        } else if (sortVal === 'COMBINED_DESC') {
+          const getHighestScore = (s) => {
+            const keys = Object.keys(s.skills || {});
+            return keys.length > 0 ? Math.max(...keys.map(k => s.skills[k].combinedScore || 0)) : 0;
+          };
+          filteredStudents.sort((a, b) => getHighestScore(b) - getHighestScore(a));
         }
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${student.name}</strong></td>
-          <td>${student.id} (${student.branch})</td>
-          <td>${student.cgpa.toFixed(2)}</td>
-          <td>${skillBadgesHtml}</td>
-          <td>${statusBadge}</td>
-          <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="app.openStudentManageModal('${student.id}')">Manage</button></td>
-        `;
-        tbody.appendChild(tr);
+        // Render fused rows
+        filteredStudents.forEach(student => {
+          const skillKeys = Object.keys(student.skills || {});
+          
+          // Build small tags for verified skills
+          const skillBadgesHtml = skillKeys.length > 0 ? skillKeys.map(k => {
+            const skill = student.skills[k];
+            const isVerified = skill.verified && skill.testLogs;
+            if (isVerified) {
+              return `<span class="badge badge-green" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
+            } else {
+              // registered but not verified
+              return `<span class="badge badge-blue" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (Pending)</span>`;
+            }
+          }).join('') : `<span class="badge badge-muted">None</span>`;
+
+          let statusBadge = "";
+          const flaggedCount = skillKeys.filter(k => student.skills[k] && student.skills[k].flagged).length;
+          if (flaggedCount > 0) {
+            statusBadge = `<span class="badge" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: bold;">Flagged (${flaggedCount})</span>`;
+          } else if (skillKeys.length === 0) {
+            statusBadge = '<span class="badge badge-muted">Not Verified</span>';
+          } else {
+            const hasSkipped = skillKeys.some(k => {
+              const s = student.skills[k];
+              return s && (s.repoUrl === 'SKIPPED' || s.evidenceStatus === 'SKIPPED');
+            });
+            const allVerified = skillKeys.every(k => {
+              const s = student.skills[k];
+              return s && s.verified && s.testLogs;
+            });
+
+            if (allVerified) {
+              statusBadge = '<span class="badge badge-green">Verified</span>';
+            } else if (hasSkipped) {
+              statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
+            } else {
+              statusBadge = '<span class="badge badge-blue">Registered</span>';
+            }
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${student.name}</strong></td>
+            <td>${student.id} (${student.branch})</td>
+            <td>${student.cgpa.toFixed(2)}</td>
+            <td>${skillBadgesHtml}</td>
+            <td>${statusBadge}</td>
+            <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="app.openStudentManageModal('${student.id}')">Manage</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Aggregation/fused rendering failed in College Dashboard, falling back to split view:", err);
+        // Fallback: render raw per-skill rows instead of empty table
+        this.renderCollegeRosterFallbackSplit(filteredStudents, tbody, thead, sortVal);
+      }
+    }
+  }
+
+  renderCollegeRosterFallbackSplit(filteredStudents, tbody, thead, sortVal) {
+    // 1. Force thead columns to match split view
+    thead.innerHTML = `
+      <tr>
+        <th>Student Name</th>
+        <th>Enrollment ID (Branch)</th>
+        <th>CGPA</th>
+        <th>Skill Claim</th>
+        <th>Combined Score</th>
+        <th>Evidence Score</th>
+        <th>Test Score</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    `;
+
+    // 2. Build rowsData (Split view)
+    let rowsData = [];
+    filteredStudents.forEach(student => {
+      const skillKeys = Object.keys(student.skills || {});
+      if (skillKeys.length === 0) {
+        rowsData.push({
+          student: student,
+          skillKey: null,
+          skill: null
+        });
+      } else {
+        skillKeys.forEach(k => {
+          rowsData.push({
+            student: student,
+            skillKey: k,
+            skill: student.skills[k]
+          });
+        });
+      }
+    });
+
+    // Sort split rows
+    if (sortVal === 'CGPA_DESC') {
+      rowsData.sort((a, b) => b.student.cgpa - a.student.cgpa);
+    } else if (sortVal === 'CGPA_ASC') {
+      rowsData.sort((a, b) => a.student.cgpa - b.student.cgpa);
+    } else if (sortVal === 'COMBINED_DESC') {
+      rowsData.sort((a, b) => {
+        const scoreB = b.skill ? (b.skill.combinedScore || 0) : 0;
+        const scoreA = a.skill ? (a.skill.combinedScore || 0) : 0;
+        return scoreB - scoreA;
       });
     }
+
+    // Render split rows
+    rowsData.forEach(row => {
+      const tr = document.createElement('tr');
+      
+      let statusBadge = '';
+      if (!row.skill) {
+        statusBadge = '<span class="badge badge-muted">Not Verified</span>';
+      } else if (row.skill.flagged) {
+        statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: bold;">Flagged</span>';
+      } else {
+        const isSkipped = row.skill.repoUrl === 'SKIPPED' || row.skill.evidenceStatus === 'SKIPPED';
+        const isVerified = row.skill.verified && row.skill.testLogs;
+
+        if (isVerified) {
+          statusBadge = '<span class="badge badge-green">Verified</span>';
+        } else if (isSkipped) {
+          statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
+        } else {
+          statusBadge = '<span class="badge badge-blue">Registered</span>';
+        }
+      }
+
+      const skillObj = row.skillKey ? this.allAvailableSkills.find(s => s.key === row.skillKey) : null;
+      const skillName = skillObj ? skillObj.name.split('(')[0].trim() : (row.skillKey ? row.skillKey.toUpperCase() : 'None');
+
+      const combinedVal = row.skill ? (row.skill.combinedScore || 0).toFixed(1) : '-';
+      const evidenceVal = row.skill ? (row.skill.evidenceScore || 0).toFixed(1) : '-';
+      const testVal = row.skill ? (row.skill.testScore || 0).toFixed(1) : '-';
+
+      tr.innerHTML = `
+        <td><strong>${row.student.name}</strong></td>
+        <td>${row.student.id} (${row.student.branch})</td>
+        <td>${row.student.cgpa.toFixed(2)}</td>
+        <td><span class="badge ${row.skillKey ? 'badge-blue' : 'badge-muted'}">${skillName}</span></td>
+        <td><strong style="color: ${row.skill ? 'var(--accent-cyan)' : 'var(--text-muted)'}; font-size: 14px;">${combinedVal}</strong></td>
+        <td>${evidenceVal}</td>
+        <td>${testVal}</td>
+        <td>${statusBadge}</td>
+        <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="app.openStudentManageModal('${row.student.id}')">Manage</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
   }
 
   openStudentManageModal(studentId) {
