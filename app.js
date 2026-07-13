@@ -41,46 +41,198 @@ class VerdictApp {
   }
 
   init() {
-    // 1. Check or seed mock database in LocalStorage
-    this.loadOrCreateDatabase();
-
-    // Restore sessions if present
-    const savedId = localStorage.getItem('currentStudentId');
-    if (savedId) {
-      this.currentStudent = this.mockStudents.find(s => s.id === savedId) || null;
-    }
-    const savedRecruiterId = localStorage.getItem('currentRecruiterId');
-    if (savedRecruiterId) {
-      const baseRecruiter = this.mockRecruiters.find(r => r.id === savedRecruiterId);
-      if (baseRecruiter) {
-        this.currentRecruiter = Object.assign({}, baseRecruiter);
-        this.currentRecruiter.selectedOffice = localStorage.getItem('currentRecruiterOffice') || 'Corporate Office';
+    try {
+      // Create diagnostic log container conditionally
+      const urlParams = new URLSearchParams(window.location.search);
+      const isDebug = urlParams.get('debug') === 'true' || urlParams.get('test_recruiter_pay') === 'true' || urlParams.get('test_student_plans') === 'true' || urlParams.get('test_college_pay') === 'true';
+      
+      let diag = null;
+      if (isDebug) {
+        diag = document.createElement('div');
+        diag.id = 'app-diagnostics';
+        diag.style.position = 'fixed';
+        diag.style.top = '10px';
+        diag.style.left = '10px';
+        diag.style.background = 'rgba(0,0,0,0.9)';
+        diag.style.color = '#0f0';
+        diag.style.fontFamily = 'monospace';
+        diag.style.fontSize = '11px';
+        diag.style.padding = '8px';
+        diag.style.border = '1px solid #0f0';
+        diag.style.zIndex = '99999';
+        diag.style.maxWidth = '380px';
+        diag.style.maxHeight = '250px';
+        diag.style.overflowY = 'auto';
+        document.body.appendChild(diag);
       }
+
+      window.diagLog = function(msg) {
+        if (diag) {
+          const p = document.createElement('div');
+          p.innerText = `${new Date().toLocaleTimeString()}: ${msg}`;
+          diag.appendChild(p);
+        }
+        console.log('DIAG:', msg);
+      };
+
+      window.diagLog("Init starting...");
+
+      // 1. Check or seed mock database in LocalStorage
+      this.loadOrCreateDatabase();
+
+      // Restore sessions if present
+      const savedId = localStorage.getItem('currentStudentId');
+      if (savedId) {
+        this.currentStudent = this.mockStudents.find(s => s.id === savedId) || null;
+      }
+      const savedRecruiterId = localStorage.getItem('currentRecruiterId');
+      if (savedRecruiterId) {
+        const baseRecruiter = this.mockRecruiters.find(r => r.id === savedRecruiterId);
+        if (baseRecruiter) {
+          this.currentRecruiter = Object.assign({}, baseRecruiter);
+          this.currentRecruiter.selectedOffice = localStorage.getItem('currentRecruiterOffice') || 'Corporate Office';
+        }
+      }
+      const savedCollegeCode = localStorage.getItem('currentCollegeCode');
+      if (savedCollegeCode) {
+        this.currentCollege = this.mockColleges.find(c => c.code === savedCollegeCode) || null;
+      }
+
+
+
+      // 2. Initialize DOM event listeners
+      this.bindEvents();
+
+      // 3. Render initial tables & views
+      this.renderCandidateTable();
+      this.renderStudentScorecard();
+
+      // Render student skills search lists
+      this.renderAvailableSkills();
+      this.renderMySkills();
+
+      // Populate all authentication portal dropdown lists on initial load
+      this.populateLoginDropdown();
+      this.populateRecruiterLoginDropdown();
+      this.populateCollegeLoginDropdown();
+
+      console.log("Verdict App Initialized!");
+
+      // Test automation hook
+      const urlParamsTest = new URLSearchParams(window.location.search);
+      if (urlParamsTest.get('test_recruiter_pay') === 'true') {
+        setTimeout(() => {
+          // 1. Log in recruiter
+          this.showView('recruiter');
+          this.currentRecruiter = this.mockRecruiters[0];
+          localStorage.setItem('currentRecruiterId', this.currentRecruiter.id);
+          this.selectedRecruiterCollegeName = null;
+          this.initRecruiterPortal();
+          
+          // 2. Select VNIT Nagpur
+          setTimeout(() => {
+            this.selectRecruiterCollege('VNIT Nagpur');
+            
+            // 3. Fill checkout and confirm
+            setTimeout(() => {
+              const cardNum = document.getElementById('checkout-card-num');
+              const expiry = document.getElementById('checkout-card-expiry');
+              const cvv = document.getElementById('checkout-card-cvv');
+              if (cardNum) cardNum.value = '4111222233334444';
+              if (expiry) expiry.value = '12/28';
+              if (cvv) cvv.value = '123';
+              
+              // Override window.alert
+              window.alert = function(msg) { console.log('ALERT BYPASSED:', msg); };
+              
+              this.confirmMockPayment();
+            }, 500);
+          }, 500);
+        }, 500);
+      }
+
+      if (urlParamsTest.get('test_student_plans') === 'true') {
+        window.diagLog("Student plans test hook started");
+        setTimeout(() => {
+          // 1. Log in student
+          const fallbackStudent = {
+            id: "2023CSE052",
+            name: "Aman Sharma",
+            branch: "CSE",
+            college: "VNIT Nagpur",
+            email: "aman.sharma@vnit.edu",
+            cgpa: 8.45,
+            skills: {
+              "python": {
+                verified: true,
+                evidenceScore: 8.0,
+                testScore: 8.8,
+                combinedScore: 8.4
+              }
+            }
+          };
+          this.currentStudent = (this.mockStudents && this.mockStudents.length > 0) ? this.mockStudents[0] : fallbackStudent;
+          window.diagLog(`Logging in student: ${this.currentStudent ? this.currentStudent.name : 'NONE'}`);
+          localStorage.setItem('currentStudentId', this.currentStudent.id);
+          window.diagLog("Calling showView('student')");
+          this.showView('student');
+          
+          setTimeout(() => {
+            window.diagLog("Calling showStudentTab('plans')");
+            this.showStudentTab('plans');
+          }, 100);
+        }, 500);
+      }
+
+      if (urlParamsTest.get('test_college_pay') === 'true') {
+        window.diagLog("College pay test hook started");
+        setTimeout(() => {
+          // 1. Log in college
+          this.showView('college');
+          this.currentCollege = this.mockColleges[0];
+          localStorage.setItem('currentCollegeCode', this.currentCollege.code);
+          window.diagLog(`Logging in college: ${this.currentCollege ? this.currentCollege.name : 'NONE'}`);
+          this.initCollegePortal();
+          
+          // 2. Select Full Campus Tier
+          setTimeout(() => {
+            window.diagLog("Selecting Full Campus Tier");
+            this.purchaseCollegeSponsoredTier('Full Campus Tier', '₹XX,XXX/season (TBD)');
+            
+            // 3. Confirm checkout
+            setTimeout(() => {
+              const cardNum = document.getElementById('checkout-card-num');
+              const expiry = document.getElementById('checkout-card-expiry');
+              const cvv = document.getElementById('checkout-card-cvv');
+              if (cardNum) cardNum.value = '4111222233334444';
+              if (expiry) expiry.value = '12/28';
+              if (cvv) cvv.value = '123';
+              
+              // Override window.alert
+              window.alert = function(msg) { console.log('ALERT BYPASSED:', msg); };
+              
+              this.confirmMockPayment();
+            }, 500);
+          }, 500);
+        }, 500);
+      }
+    } catch (err) {
+      console.error("CRITICAL APPINIT ERROR:", err);
+      const errorDiv = document.createElement('div');
+      errorDiv.style.position = 'fixed';
+      errorDiv.style.top = '0';
+      errorDiv.style.left = '0';
+      errorDiv.style.width = '100vw';
+      errorDiv.style.height = '100vh';
+      errorDiv.style.background = 'red';
+      errorDiv.style.color = 'white';
+      errorDiv.style.zIndex = '999999';
+      errorDiv.style.padding = '50px';
+      errorDiv.style.fontSize = '24px';
+      errorDiv.style.fontFamily = 'monospace';
+      errorDiv.innerText = "CRITICAL INIT ERROR: " + err.message + "\nStack: " + err.stack;
+      document.body.appendChild(errorDiv);
     }
-    const savedCollegeCode = localStorage.getItem('currentCollegeCode');
-    if (savedCollegeCode) {
-      this.currentCollege = this.mockColleges.find(c => c.code === savedCollegeCode) || null;
-    }
-
-
-
-    // 2. Initialize DOM event listeners
-    this.bindEvents();
-
-    // 3. Render initial tables & views
-    this.renderCandidateTable();
-    this.renderStudentScorecard();
-
-    // Render student skills search lists
-    this.renderAvailableSkills();
-    this.renderMySkills();
-
-    // Populate all authentication portal dropdown lists on initial load
-    this.populateLoginDropdown();
-    this.populateRecruiterLoginDropdown();
-    this.populateCollegeLoginDropdown();
-
-    console.log("Verdict App Initialized!");
   }
 
   // Seed initial data based on PRD requirements
@@ -98,14 +250,16 @@ class VerdictApp {
       } else {
         // Migrate existing records to include verified resume and transcript files
         this.mockStudents.forEach(student => {
-          if (!student.skills) {
-            student.skills = {};
-          }
-          if (student.resumeFileName === undefined) {
-            student.resumeFileName = `${student.name.replace(/\s+/g, '_')}_Resume.pdf`;
-            student.cgpaFileName = `${student.name.replace(/\s+/g, '_')}_Transcript.pdf`;
-            student.cgpaVerified = true;
-            student.resumeVerified = true;
+          if (student) {
+            if (!student.skills) {
+              student.skills = {};
+            }
+            if (student.resumeFileName === undefined && student.name) {
+              student.resumeFileName = `${student.name.replace(/\s+/g, '_')}_Resume.pdf`;
+              student.cgpaFileName = `${student.name.replace(/\s+/g, '_')}_Transcript.pdf`;
+              student.cgpaVerified = true;
+              student.resumeVerified = true;
+            }
           }
         });
         this.saveToLocalStorage();
@@ -401,6 +555,11 @@ class VerdictApp {
       sidebarItems[2].classList.add('active');
       this.backToProfileMain();
     }
+    if (tabName === 'plans') {
+      const plansItem = document.getElementById('student-menu-plans');
+      if (plansItem) plansItem.classList.add('active');
+      this.renderStudentPlans();
+    }
   }
 
   // Recruiter portal tabs
@@ -527,6 +686,7 @@ class VerdictApp {
     if (ocrConsole) ocrConsole.style.display = 'none';
 
     this.onStudentBranchChange();
+    this.renderStudentPlans();
   }
 
   toggleStudentConsent() {
@@ -1261,8 +1421,16 @@ class VerdictApp {
             <p style="color: var(--text-secondary); font-size: 13px;">Please upload project evidence or skip Stage 1 to unlock Test 2.</p>
           </div>
         `;
-      } else if (!skill.test2Paid) {
-        // Render Payment Gate
+      } else if (!student.pricingPlan) {
+        // Render Select Plan Gate
+        t2ContentArea.innerHTML = `
+          <div class="card" style="padding: 20px; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.3); text-align: center;">
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">Please select a pricing plan to enable calibrated skill testing (Test 2).</p>
+            <button class="btn btn-primary" style="font-size: 12px; padding: 8px 16px;" onclick="app.showStudentTab('plans')">Select Pricing Plan</button>
+          </div>
+        `;
+      } else if (student.pricingPlan === 'paypertest' && !skill.test2Paid) {
+        // Render Pay-Per-Test Gate
         t2ContentArea.innerHTML = `
           <div class="card" style="padding: 20px; background: rgba(59, 130, 246, 0.03); border: 1px solid var(--accent-blue); text-align: left;">
             <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px;">
@@ -1270,34 +1438,16 @@ class VerdictApp {
               Calibrated Assessment Payment Gate
             </h4>
             <p style="color: var(--text-secondary); font-size: 12.5px; line-height: 1.4; margin-bottom: 12px;">
-              Unlock the calibrated skill verification test for **₹99 ($1.20 USD)**. This assessment features industry-standard challenges ranging from <strong>1 hour to 3 hours</strong> designed to verify actual skills and ensure authenticity.
+              Your pricing model is set to <strong>Pay-Per-Test</strong>. Unlock this calibrated skill verification test for <strong>₹XX per attempt (TBD)</strong>.
             </p>
-            <ul style="font-size: 11px; color: var(--text-muted); padding-left: 18px; margin-bottom: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 4px;">
-              <li>📹 <strong>Camera & Mic Proctoring</strong>: Redirects to a secure LeetCode-style screen with mandatory hardware verification.</li>
-              <li>🛡️ <strong>AI Plagiarism Safeguard</strong>: Keystroke velocity profiling & hidden code signature watermarks identify AI-assisted cheating automatically.</li>
-            </ul>
-            <div class="card" style="padding: 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); margin-bottom: 16px;">
-              <div class="form-group" style="margin-bottom: 12px;">
-                <label class="form-label" style="font-size: 11px;">Cardholder Name</label>
-                <input type="text" class="form-control" id="pay-card-name" placeholder="e.g. Aman Sharma" value="${student.name}" style="height: 32px; font-size: 12px; background: var(--bg-secondary);">
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" style="font-weight: 600; font-size: 11px;">Card Details</label>
-                <div style="display: flex; gap: 8px;">
-                  <input type="text" class="form-control" id="pay-card-num" placeholder="4111 2222 3333 4444" style="height: 32px; font-size: 12px; flex: 2; background: var(--bg-secondary);">
-                  <input type="text" class="form-control" id="pay-card-expiry" placeholder="MM/YY" style="height: 32px; font-size: 12px; flex: 1; text-align: center; background: var(--bg-secondary);">
-                  <input type="text" class="form-control" id="pay-card-cvv" placeholder="CVV" style="height: 32px; font-size: 12px; flex: 1; text-align: center; background: var(--bg-secondary);">
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-primary" style="background: var(--blue-gradient); font-size: 13px; padding: 8px 16px; width: 100%;" onclick="app.payStage2Fee('${skillKey}')">Pay ₹99 & Unlock Test 2</button>
+            <button class="btn btn-primary" style="background: var(--blue-gradient); font-size: 13px; padding: 8px 16px; width: 100%;" onclick="app.checkoutPayPerTest('${skillKey}')">Unlock Test 2 (₹XX TBD)</button>
           </div>
         `;
       } else {
         // Can take Test 2
         t2ContentArea.innerHTML = `
           <div class="card" style="padding: 16px; background: rgba(16, 185, 129, 0.03); text-align: center; border: 1px dashed var(--accent-green);">
-            <div class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px;">Payment Successful (Receipt TXN-${Math.floor(Math.random() * 900000 + 100000)})</div>
+            <div class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px;">Payment Active (Access Granted)</div>
             <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">Evidence scan verified. Take your proctored calibrated test to complete the verification pipeline.</p>
             <button class="btn btn-primary" style="background: var(--green-gradient); font-size: 13px; padding: 8px 16px;" onclick="app.startProcessTestFromDetail()">Take Test 2 (Proctored 1-3 Hr Test)</button>
           </div>
@@ -2790,9 +2940,41 @@ class VerdictApp {
   }
 
   selectRecruiterCollege(collegeName) {
+    window.diagLog(`selectRecruiterCollege called for ${collegeName}`);
     if (collegeName === 'VNIT Nagpur') {
-      this.selectedRecruiterCollegeName = collegeName;
-      this.initRecruiterPortal();
+      const isAlreadyUnlocked = !!(this.currentRecruiter && this.currentRecruiter.unlockedColleges && this.currentRecruiter.unlockedColleges[collegeName]);
+      window.diagLog(`Already unlocked: ${isAlreadyUnlocked}`);
+      if (isAlreadyUnlocked) {
+        this.selectedRecruiterCollegeName = collegeName;
+        window.diagLog(`Setting selectedRecruiterCollegeName to ${collegeName}`);
+        this.initRecruiterPortal();
+      } else {
+        window.diagLog(`Opening checkout for ${collegeName}`);
+        this.openCheckout({
+          planName: `Base Drive Access — ${collegeName}`,
+          price: "₹X,XXX (TBD)",
+          callback: () => {
+            window.diagLog(`Checkout callback triggered for ${collegeName}`);
+            if (!this.currentRecruiter.unlockedColleges) {
+              this.currentRecruiter.unlockedColleges = {};
+            }
+            this.currentRecruiter.unlockedColleges[collegeName] = true;
+            
+            // Persist changes
+            const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
+            window.diagLog(`Recruiter database index: ${idx}`);
+            if (idx >= 0) {
+              this.mockRecruiters[idx].unlockedColleges = this.currentRecruiter.unlockedColleges;
+              localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
+              window.diagLog(`Saved updated mockRecruiters database`);
+            }
+            
+            this.selectedRecruiterCollegeName = collegeName;
+            window.diagLog(`Callback: set selectedRecruiterCollegeName to ${collegeName}`);
+            this.initRecruiterPortal();
+          }
+        });
+      }
     }
   }
 
@@ -2997,6 +3179,7 @@ class VerdictApp {
       if (changeEl) changeEl.innerText = this.currentCollege.metrics.change;
 
       this.renderCollegeRoster();
+      this.renderCollegeSubscriptionState();
     }
   }
 
@@ -3841,6 +4024,228 @@ class VerdictApp {
     if (this.activeDetailSkillKey) {
       this.removeSkillFromStudent(this.activeDetailSkillKey);
     }
+  }
+
+  // ================= GLOBAL CHECKOUT & PRICING HELPERS =================
+  openCheckout({ planName, price, callback }) {
+    window.diagLog(`openCheckout: opening modal for product: ${planName}`);
+    const modal = document.getElementById('checkout-payment-modal');
+    if (!modal) {
+      window.diagLog("openCheckout ERROR: modal element not found!");
+      return;
+    }
+
+    document.getElementById('checkout-plan-name').innerText = planName;
+    document.getElementById('checkout-plan-price').innerText = price;
+    
+    // Clear mock inputs
+    document.getElementById('checkout-card-num').value = '';
+    document.getElementById('checkout-card-expiry').value = '';
+    document.getElementById('checkout-card-cvv').value = '';
+
+    modal.classList.add('active');
+    this.checkoutCallback = callback;
+    window.diagLog("openCheckout success: modal made active");
+  }
+
+  closeCheckoutModal() {
+    window.diagLog("closeCheckoutModal called");
+    const modal = document.getElementById('checkout-payment-modal');
+    if (modal) modal.classList.remove('active');
+    this.checkoutCallback = null;
+  }
+
+  confirmMockPayment() {
+    window.diagLog("confirmMockPayment starting...");
+    const cardNum = document.getElementById('checkout-card-num').value.trim();
+    const expiry = document.getElementById('checkout-card-expiry').value.trim();
+    const cvv = document.getElementById('checkout-card-cvv').value.trim();
+
+    window.diagLog(`confirmMockPayment: inputs: Card: ${cardNum ? 'provided' : 'empty'}, Expiry: ${expiry}, CVV: ${cvv}`);
+    if (!cardNum || !expiry || !cvv) {
+      alert("Please fill in mock card number, expiry, and CVV fields.");
+      window.diagLog("confirmMockPayment: alert triggered, missing inputs");
+      return;
+    }
+
+    alert("Payment Successful — Access Granted!");
+    window.diagLog("confirmMockPayment successful, closing modal");
+    
+    // Preserve the callback reference before closeCheckoutModal resets it
+    const cb = this.checkoutCallback;
+    this.closeCheckoutModal();
+
+    if (typeof cb === 'function') {
+      window.diagLog("confirmMockPayment: triggering callback");
+      cb();
+    } else {
+      window.diagLog("confirmMockPayment: WARNING - checkoutCallback is not a function!");
+    }
+  }
+
+  selectStudentPricingPlan(planType) {
+    const student = this.currentStudent || this.mockStudents[0];
+    if (!student) return;
+
+    const planNameDisplay = planType === 'monthly' ? "Monthly Plan Subscription" : "Pay-Per-Test (One Test attempt)";
+    const planPriceDisplay = planType === 'monthly' ? "₹XXX/month (TBD)" : "₹XX/attempt (TBD)";
+
+    this.openCheckout({
+      planName: planNameDisplay,
+      price: planPriceDisplay,
+      callback: () => {
+        student.pricingPlan = planType;
+        // Mark all student skills' test2Paid as true if Monthly Plan
+        if (planType === 'monthly') {
+          if (student.skills) {
+            Object.keys(student.skills).forEach(k => {
+              student.skills[k].test2Paid = true;
+            });
+          }
+        }
+        this.saveToLocalStorage();
+        this.renderStudentPlans();
+        
+        // Refresh skill details if open
+        if (this.activeDetailSkillKey) {
+          this.openSkillDetail(this.activeDetailSkillKey);
+        }
+      }
+    });
+  }
+
+  renderStudentPlans() {
+    const student = this.currentStudent || this.mockStudents[0];
+    if (!student) return;
+
+    const monthlyCard = document.getElementById('student-plan-monthly');
+    const paypertestCard = document.getElementById('student-plan-paypertest');
+    const monthlyDot = document.getElementById('monthly-dot-inner');
+    const paypertestDot = document.getElementById('paypertest-dot-inner');
+    const statusMsg = document.getElementById('student-plan-status-message');
+
+    if (!monthlyCard || !paypertestCard) return;
+
+    // Reset styles
+    monthlyCard.style.borderColor = 'var(--border-color)';
+    paypertestCard.style.borderColor = 'var(--border-color)';
+    if (monthlyDot) monthlyDot.style.background = 'transparent';
+    if (paypertestDot) paypertestDot.style.background = 'transparent';
+
+    if (student.pricingPlan === 'monthly') {
+      monthlyCard.style.borderColor = 'var(--accent-cyan)';
+      if (monthlyDot) monthlyDot.style.background = 'var(--accent-cyan)';
+      if (statusMsg) statusMsg.innerHTML = '<span style="color: var(--accent-green); font-weight: 700;">✓ Monthly Subscription Active.</span> All skill tests unlocked.';
+    } else if (student.pricingPlan === 'paypertest') {
+      paypertestCard.style.borderColor = 'var(--accent-cyan)';
+      if (paypertestDot) paypertestDot.style.background = 'var(--accent-cyan)';
+      if (statusMsg) statusMsg.innerHTML = '<span style="color: var(--accent-green); font-weight: 700;">✓ Pay-Per-Test Selected.</span> Pay ₹XX (TBD) per proctored attempt.';
+    } else {
+      if (statusMsg) statusMsg.innerHTML = 'No active plan. Please select a plan above to enable proctored Test 2 verification.';
+    }
+  }
+
+  checkoutPayPerTest(skillKey) {
+    const student = this.currentStudent || this.mockStudents[0];
+    if (!student || !student.skills || !student.skills[skillKey]) return;
+
+    this.openCheckout({
+      planName: `Calibrated Skill Test attempt — ${skillKey.toUpperCase()}`,
+      price: "₹XX (TBD)",
+      callback: () => {
+        student.skills[skillKey].test2Paid = true;
+        this.saveToLocalStorage();
+        this.openSkillDetail(skillKey);
+      }
+    });
+  }
+
+  renderCollegeSubscriptionState() {
+    const container = document.getElementById('college-sponsored-subscription-container');
+    const badgeContainer = document.getElementById('college-active-plan-badge-container');
+    if (!container) return;
+
+    if (this.currentCollege.sponsoredTestingActive) {
+      if (badgeContainer) {
+        badgeContainer.innerHTML = `<span class="badge badge-green" style="font-size: 13px; padding: 6px 14px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Active Plan: ${this.currentCollege.sponsoredTier || 'Campus Pack'}</span>`;
+      }
+      container.innerHTML = `
+        <div class="card" style="padding: 24px; background: rgba(16, 185, 129, 0.03); border: 1px dashed var(--accent-green); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+          <div>
+            <span class="badge badge-green" style="margin-bottom: 8px; font-size: 11px; padding: 4px 10px; display: inline-block;">Active Subscription</span>
+            <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #fff;">Sponsored Testing: ${this.currentCollege.sponsoredTier || 'Campus Pack'}</h3>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Unlimited verification tests are currently 100% free for all students registered at ${this.currentCollege.name}.</p>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); font-style: italic;">Season Pass Active</div>
+        </div>
+      `;
+    } else {
+      if (badgeContainer) {
+        badgeContainer.innerHTML = `<span class="badge badge-muted" style="font-size: 13px; padding: 6px 14px; font-weight: 700; border: 1px solid var(--border-color);">No Active Plan</span>`;
+      }
+      container.innerHTML = `
+        <div class="card" style="padding: 24px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.01); margin-bottom: 24px;">
+          <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #fff;">Activate Sponsored Testing Subscription</h3>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Sponsor technical verification testing fees for your batch to eliminate the financial barrier for students.</p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <!-- Tier 1 -->
+            <div class="card" style="padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+              <div>
+                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Starter Tier</strong>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Up to 100 students verification</p>
+                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
+              </div>
+              <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Starter Tier', '₹XX,XXX/season (TBD)')">Activate Starter</button>
+            </div>
+
+            <!-- Tier 2 -->
+            <div class="card" style="padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+              <div>
+                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Growth Tier</strong>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Up to 500 students verification</p>
+                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
+              </div>
+              <button class="btn btn-outline" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Growth Tier', '₹XX,XXX/season (TBD)')">Activate Growth</button>
+            </div>
+
+            <!-- Tier 3 -->
+            <div class="card" style="padding: 16px; border: 2px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative;">
+              <span class="badge badge-green" style="position: absolute; top: -10px; right: 10px; font-size: 8px; padding: 2px 6px;">Best Value</span>
+              <div>
+                <strong style="color: var(--accent-cyan); font-size: 14px; display: block; margin-bottom: 4px;">Full Campus Tier</strong>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Unlimited student verification</p>
+                <div style="font-size: 18px; font-weight: 800; color: #fff;">₹XX,XXX/season <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(TBD)</span></div>
+              </div>
+              <button class="btn btn-primary" style="font-size: 11px; padding: 6px 12px; width: 100%;" onclick="app.purchaseCollegeSponsoredTier('Full Campus Tier', '₹XX,XXX/season (TBD)')">Activate Campus</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  purchaseCollegeSponsoredTier(tierName, price) {
+    this.openCheckout({
+      planName: `Sponsored Testing — ${tierName}`,
+      price: price,
+      callback: () => {
+        this.currentCollege.sponsoredTestingActive = true;
+        this.currentCollege.sponsoredTier = tierName;
+
+        // Persist
+        const idx = this.mockColleges.findIndex(c => c.code === this.currentCollege.code);
+        if (idx >= 0) {
+          this.mockColleges[idx].sponsoredTestingActive = true;
+          this.mockColleges[idx].sponsoredTier = tierName;
+          localStorage.setItem('mockColleges', JSON.stringify(this.mockColleges));
+        }
+
+        this.renderCollegeSubscriptionState();
+      }
+    });
   }
 }
 
