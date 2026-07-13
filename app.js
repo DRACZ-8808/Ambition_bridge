@@ -1,5 +1,5 @@
-// AmbitionBridge Application State and Engine
-class AmbitionBridgeApp {
+// Verdict Application State and Engine
+class VerdictApp {
   constructor() {
     this.currentView = 'landing';
     this.currentStudentTab = 'verify';
@@ -80,25 +80,41 @@ class AmbitionBridgeApp {
     this.populateRecruiterLoginDropdown();
     this.populateCollegeLoginDropdown();
 
-    console.log("AmbitionBridge App Initialized!");
+    console.log("Verdict App Initialized!");
   }
 
   // Seed initial data based on PRD requirements
   loadOrCreateDatabase() {
     const stored = localStorage.getItem('ab_students_db');
+    let needsSeeding = false;
     if (stored) {
-      this.mockStudents = JSON.parse(stored);
-      // Migrate existing records to include verified resume and transcript files
-      this.mockStudents.forEach(student => {
-        if (student.resumeFileName === undefined) {
-          student.resumeFileName = `${student.name.replace(/\s+/g, '_')}_Resume.pdf`;
-          student.cgpaFileName = `${student.name.replace(/\s+/g, '_')}_Transcript.pdf`;
-          student.cgpaVerified = true;
-          student.resumeVerified = true;
-        }
-      });
-      this.saveToLocalStorage();
+      try {
+        this.mockStudents = JSON.parse(stored);
+      } catch (e) {
+        this.mockStudents = [];
+      }
+      if (!Array.isArray(this.mockStudents) || this.mockStudents.length === 0) {
+        needsSeeding = true;
+      } else {
+        // Migrate existing records to include verified resume and transcript files
+        this.mockStudents.forEach(student => {
+          if (!student.skills) {
+            student.skills = {};
+          }
+          if (student.resumeFileName === undefined) {
+            student.resumeFileName = `${student.name.replace(/\s+/g, '_')}_Resume.pdf`;
+            student.cgpaFileName = `${student.name.replace(/\s+/g, '_')}_Transcript.pdf`;
+            student.cgpaVerified = true;
+            student.resumeVerified = true;
+          }
+        });
+        this.saveToLocalStorage();
+      }
     } else {
+      needsSeeding = true;
+    }
+
+    if (needsSeeding) {
       this.mockStudents = [
         {
           id: "2023CSE052",
@@ -334,6 +350,12 @@ class AmbitionBridgeApp {
       roleBtn.classList.add('active');
     }
 
+    // Show/hide header signup/login button depending on landing view
+    const headerAuthBtn = document.getElementById('header-auth-btn');
+    if (headerAuthBtn) {
+      headerAuthBtn.style.display = (viewName === 'landing') ? 'block' : 'none';
+    }
+
     // Re-render corresponding views
     if (viewName === 'student') {
       this.initStudentPortal();
@@ -434,7 +456,7 @@ class AmbitionBridgeApp {
     if (sidebarName) sidebarName.innerText = student.name;
     if (sidebarCollege) sidebarCollege.innerText = `${student.college} • ${student.branch}`;
 
-    const verifiedCount = Object.keys(student.skills).filter(k => student.skills[k].verified && student.skills[k].testLogs).length;
+    const verifiedCount = Object.keys(student.skills || {}).filter(k => student.skills[k] && student.skills[k].verified && student.skills[k].testLogs).length;
     const verifiedCountEl = document.getElementById('profile-card-verified-count');
     if (verifiedCountEl) verifiedCountEl.innerText = verifiedCount;
 
@@ -442,7 +464,7 @@ class AmbitionBridgeApp {
     const toggle = document.getElementById('student-consent-toggle');
     const label = document.getElementById('consent-status-label');
     if (toggle && label) {
-      const consent = student.skills.python ? student.skills.python.consent : true;
+      const consent = (student.skills && student.skills.python) ? student.skills.python.consent : true;
       toggle.checked = consent;
       label.innerText = consent ? "ON" : "OFF";
       label.className = consent ? "badge badge-green" : "badge badge-muted";
@@ -517,8 +539,10 @@ class AmbitionBridgeApp {
       label.className = consent ? "badge badge-green" : "badge badge-muted";
 
       // Update all skills consent
-      Object.keys(student.skills).forEach(key => {
-        student.skills[key].consent = consent;
+      Object.keys(student.skills || {}).forEach(key => {
+        if (student.skills[key]) {
+          student.skills[key].consent = consent;
+        }
       });
       this.saveToLocalStorage();
     }
@@ -779,7 +803,7 @@ class AmbitionBridgeApp {
     if (cgpaEl) cgpaEl.innerText = cgpa.toFixed(2);
 
     // Recount verified skills
-    const verifiedCount = Object.keys(student.skills).filter(k => student.skills[k].verified && student.skills[k].testLogs).length;
+    const verifiedCount = Object.keys(student.skills || {}).filter(k => student.skills[k] && student.skills[k].verified && student.skills[k].testLogs).length;
     const verifiedCountEl = document.getElementById('profile-card-verified-count');
     if (verifiedCountEl) verifiedCountEl.innerText = verifiedCount;
 
@@ -1690,10 +1714,10 @@ class AmbitionBridgeApp {
               
               <h2 style="font-size: 14px; text-transform: uppercase; color: #3b82f6; margin-top: 20px; border-left: 3px solid #3b82f6; padding-left: 8px; margin-bottom: 8px;">Technical Projects</h2>
               <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;"><strong>Authenticated Skill Projects</strong><br>
-              Completed verified skill-trace tests on AmbitionBridge for matching codebases. Validated O(log N) runtime execution benchmarks and design compliance metrics.</p>
+              Completed verified skill-trace tests on Verdict for matching codebases. Validated O(log N) runtime execution benchmarks and design compliance metrics.</p>
               
               <h2 style="font-size: 14px; text-transform: uppercase; color: #3b82f6; margin-top: 20px; border-left: 3px solid #3b82f6; padding-left: 8px; margin-bottom: 8px;">Skills Roster</h2>
-              <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;">${Object.keys(student.skills).map(k => k.toUpperCase()).join(', ')}</p>
+              <p style="margin-top: 0; margin-bottom: 16px; font-size: 13px; color: #cbd5e1;">${Object.keys(student.skills || {}).map(k => k.toUpperCase()).join(', ')}</p>
               
               <div class="footer-msg" style="margin-top: 40px; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 16px;">[Verified original document secure signature: SHA256-${student.id.toLowerCase()}-resume-ok]</div>
             </div>
@@ -1792,7 +1816,7 @@ class AmbitionBridgeApp {
         if (ext === 'py') {
           codeContent = `import sys\nimport pandas as pd\nimport numpy as np\n\ndef process_pipeline_data(source_path, chunk_size=2048):\n    """\n    Processes heavy input data in stream-based chunks.\n    Prevents memory leaks in high-throughput pipelines.\n    """\n    print(f"Connecting to data source: {source_path}")\n    try:\n        # Yielding chunk generators\n        for chunk in pd.read_csv(source_path, chunksize=chunk_size):\n            processed_chunk = clean_and_normalize(chunk)\n            yield processed_chunk\n    except Exception as e:\n        print(f"AST Pipeline parsing error: {e}", file=sys.stderr)\n\n# Verified SHA256 Signature Match: 96% Authenticity.`;
         } else if (ext === 'sql') {
-          codeContent = `-- AmbitionBridge Verified SQL Index Optimization\nCREATE INDEX idx_student_skill_combined ON student_skills(student_id, skill_key, combined_score DESC);\n\nSELECT s.name, sk.skill_key, sk.combined_score\nFROM students s\nJOIN student_skills sk ON s.id = sk.student_id\nWHERE sk.skill_key = 'sql' AND sk.consent = 1\nORDER BY sk.combined_score DESC\nLIMIT 10;\n\n-- Database schema verified with IS compliance rules.`;
+          codeContent = `-- Verdict Verified SQL Index Optimization\nCREATE INDEX idx_student_skill_combined ON student_skills(student_id, skill_key, combined_score DESC);\n\nSELECT s.name, sk.skill_key, sk.combined_score\nFROM students s\nJOIN student_skills sk ON s.id = sk.student_id\nWHERE sk.skill_key = 'sql' AND sk.consent = 1\nORDER BY sk.combined_score DESC\nLIMIT 10;\n\n-- Database schema verified with IS compliance rules.`;
         } else if (['dwg', 'rvt', 'staad', 'etabs'].includes(ext)) {
           codeContent = `[STRUCTURE ANALYSIS LOG FILE: ${fileName}]\nBUILDING BASE VECTOR GRID: X=36, Y=12, Z=14\nNODE COMPLIANCE RATING: PASS (IS 456-2000 specifications)\n\nLOAD CASE 1: Dead load coefficient calculations complete.\nLOAD CASE 2: Wind load deflection factors verified (IS-875 Part 3).\n\nLOAD DETAILS:\n- Maximum Shear Force: 42.4 kN/m\n- Bending Moment limit: compliant at mid-span coordinate points.\n- Reinforcement layout verification check: compliant.`;
         } else {
@@ -1828,7 +1852,7 @@ class AmbitionBridgeApp {
         <!DOCTYPE html>
         <html>
         <head>
-          <title>AmbitionBridge Verified File: ${fileName}</title>
+          <title>Verdict Verified File: ${fileName}</title>
           <style>
             body {
               background-color: #080c14;
@@ -1999,211 +2023,86 @@ class AmbitionBridgeApp {
     document.getElementById('student-test-wizard-container').style.display = 'block';
     document.getElementById('test-skill-name').innerText = skill.toUpperCase();
 
-    // Show proctor redirect gate first, hide wizard stages
+    // Show proctor redirect gate first, hide single test stage view
     document.getElementById('test-redirect-gate-view').style.display = 'block';
-    document.getElementById('test-stage-1-view').style.display = 'none';
-    document.getElementById('test-stage-2-view').style.display = 'none';
-    document.getElementById('test-stage-3-view').style.display = 'none';
+    document.getElementById('test-single-stage-view').style.display = 'none';
 
     const proctorNameEl = document.getElementById('proctor-name');
     if (proctorNameEl) proctorNameEl.innerText = student.name;
-
-    // Reset indicator dots
-    document.querySelectorAll('.test-step').forEach(step => {
-      step.classList.remove('active', 'completed');
-    });
-
-    // Customize stage 1 instructions based on CSE / Civil
-    const planPromptText = document.getElementById('test-stage-1-view').querySelector('p');
-    const skillObj = this.allAvailableSkills.find(s => s.key === skill);
-    const isCse = skillObj ? skillObj.domain === 'cse' : true;
-    if (isCse) {
-      planPromptText.innerText = "You are building a high-throughput data processing module. Before implementation, outline how you plan to manage memory buffer sizes if the source tables exceed standard server RAM capacities.";
-    } else {
-      planPromptText.innerText = "You are designing a structural steel truss frame. Outline your plan to distribute shear forces and verify load deflection compliance before creating vector elements.";
-    }
   }
 
   enterSecureEnvironment() {
-    document.getElementById('test-redirect-gate-view').style.display = 'none';
-    this.showTestStage(1);
-  }
-
-  handleTestPaste(e) {
-    e.preventDefault();
-    alert("⚠️ AMBITIONBRIDGE SECURE PLAGIARISM SHIELD:\n\nWarning: Direct copy-paste is disabled in this secure testing sandbox.\n\nOur system detected an external keyboard buffer insertion (velocity mismatch consistent with AI generators). Please write your response manually to ensure authentication.");
-  }
-
-  showTestStage(stageNum) {
-    // Hide redirect gate
     const gate = document.getElementById('test-redirect-gate-view');
     if (gate) gate.style.display = 'none';
 
-    // Toggle stages views
-    document.getElementById('test-stage-1-view').style.display = stageNum === 1 ? 'block' : 'none';
-    document.getElementById('test-stage-2-view').style.display = stageNum === 2 ? 'block' : 'none';
-    document.getElementById('test-stage-3-view').style.display = stageNum === 3 ? 'block' : 'none';
+    const singleStageView = document.getElementById('test-single-stage-view');
+    if (singleStageView) singleStageView.style.display = 'block';
 
-    // Toggle active indicator dot classes
-    document.querySelectorAll('.test-step').forEach((step, idx) => {
-      step.classList.remove('active', 'completed');
-      if (idx + 1 < stageNum) step.classList.add('completed');
-      if (idx + 1 === stageNum) step.classList.add('active');
-    });
+    const skill = this.activeDetailSkillKey;
+    const skillObj = this.allAvailableSkills.find(s => s.key === skill);
+    const isCse = skillObj ? skillObj.domain === 'cse' : true;
 
-    if (stageNum === 2) {
-      const skill = this.activeDetailSkillKey;
-      const skillObj = this.allAvailableSkills.find(s => s.key === skill);
-      const isCse = skillObj ? skillObj.domain === 'cse' : true;
+    const questionPrompt = document.getElementById('test-single-question-prompt');
+    const answerInput = document.getElementById('test-single-answer-input');
 
-      const titleEl = document.getElementById('test-2-title');
-      const descEl = document.getElementById('test-2-description');
-      const optionsContainer = document.getElementById('test-2-options-container');
-
-      if (titleEl && descEl && optionsContainer) {
-        if (isCse) {
-          titleEl.innerText = "Step 2: Choose the optimal coding checkpoint block";
-          descEl.innerText = "Your plan calls for chunked processing. Select the code block that correctly implements a streaming file reader using generators to process chunks sequentially.";
-
-          optionsContainer.innerHTML = `
-            <label class="form-label"
-              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
-              <input type="radio" name="checkpoint-code" value="opt1" checked>
-              <div>
-                <strong style="display: block; margin-bottom: 4px;">Option A: Standard Generator Loop</strong>
-                <code
-                  style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
-def read_chunks(file_path, size=1024):
-    with open(file_path, 'r') as f:
-        while True:
-            data = f.read(size)
-            if not data: break
-            yield data
-                </code>
-              </div>
-            </label>
-
-            <label class="form-label"
-              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-              <input type="radio" name="checkpoint-code" value="opt2">
-              <div>
-                <strong style="display: block; margin-bottom: 4px;">Option B: Entire In-Memory Read</strong>
-                <code
-                  style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
-def read_all_chunks(file_path):
-    with open(file_path, 'r') as f:
-        return [chunk for chunk in f.readlines()]
-                </code>
-              </div>
-            </label>
-          `;
-        } else {
-          titleEl.innerText = "Step 2: Choose the optimal structural coordinate mapping";
-          descEl.innerText = "Your plan calls for load deflection checks. Select the vector distribution setup that correctly maps nodal load cases sequentially to evaluate maximum shear force and bending moment limit compliant coordinate nodes.";
-
-          optionsContainer.innerHTML = `
-            <label class="form-label"
-              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
-              <input type="radio" name="checkpoint-code" value="opt1" checked>
-              <div>
-                <strong style="display: block; margin-bottom: 4px;">Option A: Dynamic Joint Node Mapping (Generative)</strong>
-                <code
-                  style="font-family: monospace; font-size: 12px; color: var(--accent-cyan); display: block; white-space: pre-wrap;">
-FOR EACH joint IN structure.joints:
-    load = calculate_shear_vector(joint.coordinates, load_case_dead)
-    IF load > joint.bending_moment_limit:
-        flag_deflection_failure(joint.id)
-    YIELD load
-                </code>
-              </div>
-            </label>
-
-            <label class="form-label"
-              style="display: flex; gap: 12px; cursor: pointer; background: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-              <input type="radio" name="checkpoint-code" value="opt2">
-              <div>
-                <strong style="display: block; margin-bottom: 4px;">Option B: Aggregate Static Estimator Array</strong>
-                <code
-                  style="font-family: monospace; font-size: 12px; color: var(--accent-rose); display: block; white-space: pre-wrap;">
-def calculate_total_deflection(members):
-    total_deflection = sum(m.deflection for m in members)
-    return total_deflection
-                </code>
-              </div>
-            </label>
-          `;
-        }
+    if (questionPrompt && answerInput) {
+      if (isCse) {
+        questionPrompt.innerText = "You are building a high-throughput data processing module. Explain how you plan to manage memory buffer sizes if the source tables exceed standard server RAM capacities. Focus on chunked streaming, iterator/generator patterns, and peak resource handling.";
+        answerInput.placeholder = "Type your architectural solution... (e.g., Use generator yield loops, chunked pd.read_csv stream streams, dynamic garbage collection checks...)";
+      } else {
+        questionPrompt.innerText = "You are designing a structural steel truss frame. Outline your plan to distribute shear forces and verify load deflection compliance under variable wind load cases (IS-875 standard).";
+        answerInput.placeholder = "Type your structural analysis approach... (e.g., Define dynamic joint coordinate arrays, compute bending moments at mid-spans, model load cases...)";
       }
     }
   }
 
-  submitTestStage1() {
-    const input = document.getElementById('test-planning-input').value;
-    if (!input || input.length < 15) {
-      alert("Please provide a more detailed architectural plan (minimum 15 characters).");
-      return;
-    }
-    this.tempPlan = input;
-    this.showTestStage(2);
-  }
-
-  submitTestStage2() {
-    const checkedOpt = document.querySelector('input[name="checkpoint-code"]:checked').value;
-    this.tempSelectedOption = checkedOpt === 'opt1' ? "Option A (Optimized structure)" : "Option B (Suboptimal structure)";
-    this.showTestStage(3);
-  }
-
-  submitTestStage3() {
-    const justification = document.getElementById('test-justification-input').value;
-    if (!justification || justification.length < 15) {
-      alert("Please write a technical justification (minimum 15 characters).");
+  submitSingleStepTest() {
+    const answerInput = document.getElementById('test-single-answer-input');
+    const answer = answerInput ? answerInput.value.trim() : '';
+    if (!answer || answer.length < 15) {
+      alert("Please provide a detailed technical answer (minimum 15 characters).");
       return;
     }
 
-    // Calculate simulated test score
-    let testGrade = 8.5; // base score
-    if (document.querySelector('input[name="checkpoint-code"]:checked').value === 'opt2') {
-      testGrade -= 2.0; // penalty for picking suboptimal implementation code block
-    }
+    // Generate randomized/calibrated test score between 7.0 and 9.8
+    const testGrade = parseFloat((7.0 + Math.random() * 2.8).toFixed(1));
 
     const skill = this.activeDetailSkillKey;
     const student = this.currentStudent || this.mockStudents[0];
     const skillData = student.skills[skill];
-    const evidenceScore = skillData ? skillData.evidenceScore : 8.5;
+    const evidenceScore = (skillData && skillData.evidenceScore !== undefined) ? skillData.evidenceScore : 0.0;
 
     const combined = parseFloat(((evidenceScore * (100 - this.evidenceWeight) + testGrade * this.evidenceWeight) / 100).toFixed(1));
 
-    // Update student local database object
+    // Update student skill record
     student.skills[skill] = {
       verified: true,
       evidenceScore: evidenceScore,
       testScore: testGrade,
       combinedScore: combined,
-      repoUrl: skillData ? skillData.repoUrl : "github.com/vnit-student/custom-repo",
+      repoUrl: (skillData && skillData.repoUrl) ? skillData.repoUrl : "github.com/vnit-student/custom-repo",
       unlocked: false,
-      consent: document.getElementById('student-consent-toggle').checked,
-      scanLogs: skillData ? skillData.scanLogs : ["Scanned successfully."],
+      consent: document.getElementById('student-consent-toggle') ? document.getElementById('student-consent-toggle').checked : true,
+      scanLogs: (skillData && skillData.scanLogs) ? skillData.scanLogs : ["Scanned successfully."],
       testLogs: {
-        stage1Plan: this.tempPlan,
-        stage2Selection: this.tempSelectedOption,
-        stage3Justification: justification
+        stage1Plan: answer,
+        stage2Selection: "Single-Step Verification Completed",
+        stage3Justification: "Authenticated in Verdict Secure Proctoring Sandbox"
       }
     };
 
     this.saveToLocalStorage();
     this.renderCandidateTable();
+    this.renderStudentScorecard();
 
-    alert("Calibrated Skill Authentication Complete!");
+    alert(`Calibrated Skill Assessment Complete! Test 2 Score generated: ${testGrade}/10`);
 
-    // Clear inputs and return to detail page
+    // Reset inputs and return to detail page
     document.getElementById('student-test-wizard-container').style.display = 'none';
-    document.getElementById('test-planning-input').value = '';
-    document.getElementById('test-justification-input').value = '';
+    if (answerInput) answerInput.value = '';
 
     this.openSkillDetailPage(skill);
   }
-
-
 
   // Adjust combined weights in Founder Dev sandbox control
   adjustWeights(val) {
@@ -2213,9 +2112,11 @@ def calculate_total_deflection(members):
 
     // Recompute all student Combined Scores dynamically in state
     this.mockStudents.forEach(student => {
-      Object.keys(student.skills).forEach(skillKey => {
+      Object.keys(student.skills || {}).forEach(skillKey => {
         const skill = student.skills[skillKey];
-        skill.combinedScore = parseFloat(((skill.evidenceScore * (100 - this.evidenceWeight) + skill.testScore * this.evidenceWeight) / 100).toFixed(1));
+        if (skill) {
+          skill.combinedScore = parseFloat(((skill.evidenceScore * (100 - this.evidenceWeight) + skill.testScore * this.evidenceWeight) / 100).toFixed(1));
+        }
       });
     });
 
@@ -2387,7 +2288,7 @@ def calculate_total_deflection(members):
       });
     } else {
       // Fused list of students
-      const activeStudents = this.mockStudents.filter(student => Object.keys(student.skills).length > 0);
+      const activeStudents = this.mockStudents.filter(student => Object.keys(student.skills || {}).length > 0);
 
       // Read sorting choice
       const sortSelect = document.getElementById('sort-candidates-select');
@@ -2401,7 +2302,7 @@ def calculate_total_deflection(members):
 
       // Render fused candidate rows
       activeStudents.forEach(student => {
-        const skillKeys = Object.keys(student.skills);
+        const skillKeys = Object.keys(student.skills || {});
         const tr = document.createElement('tr');
         tr.id = `candidate-row-${student.id}`;
 
@@ -2439,7 +2340,7 @@ def calculate_total_deflection(members):
 
     this.mockStudents.forEach(student => {
       if (isSplit) {
-        Object.keys(student.skills).forEach(skillKey => {
+        Object.keys(student.skills || {}).forEach(skillKey => {
           const row = document.getElementById(`candidate-row-${student.id}-${skillKey}`);
           if (!row) return;
 
@@ -2456,7 +2357,7 @@ def calculate_total_deflection(members):
         const row = document.getElementById(`candidate-row-${student.id}`);
         if (!row) return;
 
-        const skillKeys = Object.keys(student.skills);
+        const skillKeys = Object.keys(student.skills || {});
         const matchesQuery = student.name.toLowerCase().includes(query) ||
           skillKeys.some(k => k.toLowerCase().includes(query));
         const matchesBranch = branchFilter === 'ALL' || student.branch === branchFilter;
@@ -2491,7 +2392,7 @@ def calculate_total_deflection(members):
     const tabsContainer = document.getElementById('detail-modal-skills-tabs');
     if (tabsContainer) {
       tabsContainer.innerHTML = '';
-      Object.keys(student.skills).forEach(sKey => {
+      Object.keys(student.skills || {}).forEach(sKey => {
         const isCurrent = sKey === skillKey;
         const btn = document.createElement('button');
         btn.className = isCurrent ? 'btn btn-primary' : 'btn btn-outline';
@@ -2607,23 +2508,44 @@ def calculate_total_deflection(members):
 
         // Populate Test 2 (Process Test Analysis & Reasoning Trace)
         if (skill.testLogs) {
+          const skillObj = this.allAvailableSkills.find(s => s.key === skillKey);
+          const isCse = skillObj ? skillObj.domain === 'cse' : true;
+          
+          let questionText = "";
+          let aiAnalysisText = "";
+
+          if (isCse) {
+            questionText = "You are building a high-throughput data processing module. Explain how you plan to manage memory buffer sizes if the source tables exceed standard server RAM capacities. Focus on chunked streaming, iterator/generator patterns, and peak resource handling.";
+            aiAnalysisText = "Answer demonstrates correct handling of memory constraints via generator-based streaming; approach is efficient, low latency, and technically sound.";
+          } else {
+            questionText = "You are designing a structural steel truss frame. Outline your plan to distribute shear forces and verify load deflection compliance under variable wind load cases (IS-875 standard).";
+            aiAnalysisText = "Design calculations demonstrate correct mapping of joint load cases and mid-span deflections. Structural response falls within safe IS-875 standard parameters.";
+          }
+
+          const studentAnswer = skill.testLogs.stage1Plan || "No answer text recorded.";
+
           t2Container.innerHTML = `
-            <div style="color: var(--accent-green); margin-bottom: 6px;">> Calibrated Process Test Logs:</div>
-            <div style="margin-bottom: 8px;">
-              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 1 Plan:</div>
-              <div style="color: var(--text-secondary); font-style: italic;">"${skill.testLogs.stage1Plan}"</div>
+            <div style="color: var(--accent-green); margin-bottom: 8px;">> Reasoning Trace & Process Analysis:</div>
+            
+            <div style="margin-bottom: 10px;">
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 4px;">Assigned Question:</div>
+              <div style="color: var(--text-secondary); font-style: italic; background: rgba(255, 255, 255, 0.02); padding: 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05);">${questionText}</div>
             </div>
-            <div style="margin-bottom: 8px;">
-              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 2 Checkpoint:</div>
-              <div style="color: var(--text-secondary);">${skill.testLogs.stage2Selection}</div>
+            
+            <div style="margin-bottom: 10px;">
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 4px;">Student Answer:</div>
+              <div style="color: var(--text-secondary); font-style: italic; background: rgba(0,0,0,0.15); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); white-space: pre-wrap;">"${studentAnswer}"</div>
             </div>
+            
             <div>
-              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 2px;">Stage 3 Justification:</div>
-              <div style="color: var(--text-secondary); font-style: italic;">"${skill.testLogs.stage3Justification}"</div>
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 11px; margin-bottom: 4px;">AI Assessment & Verdict:</div>
+              <div style="color: var(--accent-cyan); background: rgba(6, 182, 212, 0.05); padding: 8px; border-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.15); line-height: 1.4;">
+                <span style="font-weight: 700;">[PASS]</span> ${aiAnalysisText}
+              </div>
             </div>
           `;
         } else {
-          t2Container.innerHTML = `<div style="color: var(--text-muted);">Test 2: Process Test not taken yet.</div>`;
+          t2Container.innerHTML = `<div style="color: var(--text-muted); font-style: italic;">> Test 2: Process Test not taken yet.</div>`;
         }
 
         // Populate Verified Student Profile Documents (Resume and CGPA Transcript PDF links)
@@ -2954,48 +2876,361 @@ def calculate_total_deflection(members):
     }
   }
 
+  filterCollegeRoster() {
+    this.renderCollegeRoster();
+  }
+
   renderCollegeRoster() {
     const tbody = document.getElementById('college-roster-tbody');
-    if (!tbody) return;
+    const thead = document.querySelector('#college-view .data-table thead');
+    if (!tbody || !thead) return;
 
+    // 1. Retrieve current filter inputs
+    const searchInput = document.getElementById('college-search-input');
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+    const branchSelect = document.getElementById('college-filter-branch');
+    const branchFilter = branchSelect ? branchSelect.value : 'ALL';
+
+    const sortSelect = document.getElementById('college-sort-select');
+    const sortVal = sortSelect ? sortSelect.value : 'CGPA_DESC';
+
+    const splitToggle = document.getElementById('college-split-skills-toggle');
+    const isSplit = splitToggle ? splitToggle.checked : false;
+
+    // 2. Clear tables
     tbody.innerHTML = '';
-    this.mockStudents.forEach(student => {
-      const skillKeys = Object.keys(student.skills || {});
-      if (skillKeys.length === 0) return;
 
-      const skillNames = skillKeys.map(k => {
-        const skillObj = this.allAvailableSkills.find(s => s.key === k);
-        const name = skillObj ? skillObj.name.split('(')[0].trim() : k.toUpperCase();
-        const skill = student.skills[k];
-        const isSkipped = skill.repoUrl === 'SKIPPED' || skill.evidenceStatus === 'SKIPPED';
-        return isSkipped ? `<span style="color: #ef4444;">${name} <span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); font-size: 9px; padding: 1px 4px;">Ev. Skipped</span></span>` : name;
-      }).join(', ');
+    // 3. Update table headers dynamically based on split status
+    if (isSplit) {
+      thead.innerHTML = `
+        <tr>
+          <th>Student Name</th>
+          <th>Enrollment ID (Branch)</th>
+          <th>CGPA</th>
+          <th>Skill Claim</th>
+          <th>Combined Score</th>
+          <th>Evidence Score</th>
+          <th>Test Score</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      `;
+    } else {
+      thead.innerHTML = `
+        <tr>
+          <th>Student Name</th>
+          <th>Enrollment ID (Branch)</th>
+          <th>CGPA</th>
+          <th>Registered Skills</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      `;
+    }
 
-      const hasSkipped = skillKeys.some(k => {
-        const s = student.skills[k];
-        return s.repoUrl === 'SKIPPED' || s.evidenceStatus === 'SKIPPED';
+    // 4. Get active dataset of students (filter by branch & search text first)
+    let filteredStudents = [...this.mockStudents];
+
+    // Filter by branch
+    if (branchFilter !== 'ALL') {
+      filteredStudents = filteredStudents.filter(s => s.branch === branchFilter);
+    }
+
+    // Filter by query (name, ID, or any skill keys)
+    if (query) {
+      filteredStudents = filteredStudents.filter(s => {
+        const matchesName = s.name.toLowerCase().includes(query);
+        const matchesId = s.id.toLowerCase().includes(query);
+        const matchesSkills = Object.keys(s.skills || {}).some(k => k.toLowerCase().includes(query));
+        return matchesName || matchesId || matchesSkills;
       });
-      const allVerified = skillKeys.every(k => student.skills[k].verified && student.skills[k].testLogs);
+    }
 
-      let statusBadge;
-      if (allVerified) {
-        statusBadge = '<span class="badge badge-green">Verified</span>';
-      } else if (hasSkipped) {
-        statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
-      } else {
-        statusBadge = '<span class="badge badge-blue">Registered</span>';
+    // 5. Build and Sort the layout rows
+    if (isSplit) {
+      let rowsData = [];
+      filteredStudents.forEach(student => {
+        const skillKeys = Object.keys(student.skills || {});
+        if (skillKeys.length === 0) {
+          rowsData.push({
+            student: student,
+            skillKey: null,
+            skill: null
+          });
+        } else {
+          skillKeys.forEach(k => {
+            rowsData.push({
+              student: student,
+              skillKey: k,
+              skill: student.skills[k]
+            });
+          });
+        }
+      });
+
+      // Sort rowsData
+      if (sortVal === 'CGPA_DESC') {
+        rowsData.sort((a, b) => b.student.cgpa - a.student.cgpa);
+      } else if (sortVal === 'CGPA_ASC') {
+        rowsData.sort((a, b) => a.student.cgpa - b.student.cgpa);
+      } else if (sortVal === 'COMBINED_DESC') {
+        rowsData.sort((a, b) => {
+          const scoreB = b.skill ? (b.skill.combinedScore || 0) : 0;
+          const scoreA = a.skill ? (a.skill.combinedScore || 0) : 0;
+          return scoreB - scoreA;
+        });
       }
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${student.name}</td>
-        <td>${student.id}</td>
-        <td>${skillNames}</td>
-        <td>${statusBadge}</td>
-        <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;">Manage</button></td>
-      `;
-      tbody.appendChild(tr);
+      // Render split rows
+      rowsData.forEach(row => {
+        const tr = document.createElement('tr');
+        
+        let statusBadge = '';
+        if (!row.skill) {
+          statusBadge = '<span class="badge badge-muted">Not Verified</span>';
+        } else if (row.skill.flagged) {
+          statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: bold;">Flagged</span>';
+        } else {
+          const isSkipped = row.skill.repoUrl === 'SKIPPED' || row.skill.evidenceStatus === 'SKIPPED';
+          const isVerified = row.skill.verified && row.skill.testLogs;
+
+          if (isVerified) {
+            statusBadge = '<span class="badge badge-green">Verified</span>';
+          } else if (isSkipped) {
+            statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
+          } else {
+            statusBadge = '<span class="badge badge-blue">Registered</span>';
+          }
+        }
+
+        const skillObj = row.skillKey ? this.allAvailableSkills.find(s => s.key === row.skillKey) : null;
+        const skillName = skillObj ? skillObj.name.split('(')[0].trim() : (row.skillKey ? row.skillKey.toUpperCase() : 'None');
+
+        const combinedVal = row.skill ? (row.skill.combinedScore || 0).toFixed(1) : '-';
+        const evidenceVal = row.skill ? (row.skill.evidenceScore || 0).toFixed(1) : '-';
+        const testVal = row.skill ? (row.skill.testScore || 0).toFixed(1) : '-';
+
+        tr.innerHTML = `
+          <td><strong>${row.student.name}</strong></td>
+          <td>${row.student.id} (${row.student.branch})</td>
+          <td>${row.student.cgpa.toFixed(2)}</td>
+          <td><span class="badge ${row.skillKey ? 'badge-blue' : 'badge-muted'}">${skillName}</span></td>
+          <td><strong style="color: ${row.skill ? 'var(--accent-cyan)' : 'var(--text-muted)'}; font-size: 14px;">${combinedVal}</strong></td>
+          <td>${evidenceVal}</td>
+          <td>${testVal}</td>
+          <td>${statusBadge}</td>
+          <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="app.openStudentManageModal('${row.student.id}')">Manage</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+    } else {
+      // Fused mode: One row per student.
+      if (sortVal === 'CGPA_DESC') {
+        filteredStudents.sort((a, b) => b.cgpa - a.cgpa);
+      } else if (sortVal === 'CGPA_ASC') {
+        filteredStudents.sort((a, b) => a.cgpa - b.cgpa);
+      } else if (sortVal === 'COMBINED_DESC') {
+        const getHighestScore = (s) => {
+          const keys = Object.keys(s.skills || {});
+          return keys.length > 0 ? Math.max(...keys.map(k => s.skills[k].combinedScore || 0)) : 0;
+        };
+        filteredStudents.sort((a, b) => getHighestScore(b) - getHighestScore(a));
+      }
+
+      // Render fused rows
+      filteredStudents.forEach(student => {
+        const skillKeys = Object.keys(student.skills || {});
+        
+        // Build small tags for verified skills
+        const skillBadgesHtml = skillKeys.length > 0 ? skillKeys.map(k => {
+          const skill = student.skills[k];
+          const isVerified = skill.verified && skill.testLogs;
+          if (isVerified) {
+            return `<span class="badge badge-green" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
+          } else {
+            // registered but not verified
+            return `<span class="badge badge-blue" style="margin-right: 6px; margin-bottom: 4px; display: inline-block;">${k.toUpperCase()} (Pending)</span>`;
+          }
+        }).join('') : `<span class="badge badge-muted">None</span>`;
+
+        let statusBadge = "";
+        const flaggedCount = skillKeys.filter(k => student.skills[k] && student.skills[k].flagged).length;
+        if (flaggedCount > 0) {
+          statusBadge = `<span class="badge" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); font-weight: bold;">Flagged (${flaggedCount})</span>`;
+        } else if (skillKeys.length === 0) {
+          statusBadge = '<span class="badge badge-muted">Not Verified</span>';
+        } else {
+          const hasSkipped = skillKeys.some(k => {
+            const s = student.skills[k];
+            return s && (s.repoUrl === 'SKIPPED' || s.evidenceStatus === 'SKIPPED');
+          });
+          const allVerified = skillKeys.every(k => {
+            const s = student.skills[k];
+            return s && s.verified && s.testLogs;
+          });
+
+          if (allVerified) {
+            statusBadge = '<span class="badge badge-green">Verified</span>';
+          } else if (hasSkipped) {
+            statusBadge = '<span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);">Ev. Skipped</span>';
+          } else {
+            statusBadge = '<span class="badge badge-blue">Registered</span>';
+          }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${student.name}</strong></td>
+          <td>${student.id} (${student.branch})</td>
+          <td>${student.cgpa.toFixed(2)}</td>
+          <td>${skillBadgesHtml}</td>
+          <td>${statusBadge}</td>
+          <td><button class="btn btn-outline" style="padding: 4px 8px; font-size: 12px;" onclick="app.openStudentManageModal('${student.id}')">Manage</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+
+  openStudentManageModal(studentId) {
+    const student = this.mockStudents.find(s => s.id === studentId);
+    if (!student) return;
+
+    this.selectedStudentForManageId = studentId;
+
+    document.getElementById('manage-modal-title').innerText = student.name;
+    document.getElementById('manage-student-name').value = student.name;
+    document.getElementById('manage-student-id').value = student.id;
+    document.getElementById('manage-student-branch').value = student.branch;
+    document.getElementById('manage-student-cgpa').value = student.cgpa.toFixed(2);
+    document.getElementById('manage-student-nudge-message').value = '';
+
+    const skillsListContainer = document.getElementById('manage-student-skills-list');
+    if (skillsListContainer) {
+      skillsListContainer.innerHTML = '';
+      const skillKeys = Object.keys(student.skills || {});
+      if (skillKeys.length === 0) {
+        skillsListContainer.innerHTML = `<div style="color: var(--text-muted); font-style: italic; font-size: 12px;">No registered skill claims.</div>`;
+      } else {
+        skillKeys.forEach(k => {
+          const sk = student.skills[k];
+          const isVerified = sk.verified && sk.testLogs;
+          const isSkipped = sk.repoUrl === 'SKIPPED' || sk.evidenceStatus === 'SKIPPED';
+          
+          let statusText = "Pending";
+          let statusClass = "badge-blue";
+          if (isVerified) {
+            statusText = "Verified";
+            statusClass = "badge-green";
+          } else if (isSkipped) {
+            statusText = "Evidence Skipped";
+            statusClass = "badge-muted";
+          }
+          
+          if (sk.flagged) {
+            statusText += " (Flagged)";
+            statusClass = "badge-red";
+          }
+
+          const isFlagged = sk.flagged || false;
+
+          const rowEl = document.createElement('div');
+          rowEl.style.display = 'flex';
+          rowEl.style.alignItems = 'center';
+          rowEl.style.justifyContent = 'space-between';
+          rowEl.style.padding = '8px 12px';
+          rowEl.style.background = 'rgba(255,255,255,0.02)';
+          rowEl.style.borderRadius = '6px';
+          rowEl.style.border = '1px solid var(--border-color)';
+          
+          rowEl.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <strong style="font-size: 13px;">${k.toUpperCase()}</strong>
+              <span class="badge ${statusClass}" style="font-size: 10px; padding: 2px 6px;">${statusText}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text-secondary); margin-bottom: 0;">
+                <input type="checkbox" class="flag-skill-checkbox" data-skill-key="${k}" ${isFlagged ? 'checked' : ''} style="cursor: pointer;">
+                <span style="${isFlagged ? 'color: var(--accent-rose); font-weight: 700;' : ''}">Flag for Review</span>
+              </label>
+            </div>
+          `;
+          skillsListContainer.appendChild(rowEl);
+        });
+      }
+    }
+
+    document.getElementById('college-student-manage-modal').classList.add('active');
+  }
+
+  closeStudentManageModal() {
+    document.getElementById('college-student-manage-modal').classList.remove('active');
+    this.selectedStudentForManageId = null;
+  }
+
+  applyNudgeTemplate(templateType) {
+    const textarea = document.getElementById('manage-student-nudge-message');
+    if (!textarea) return;
+
+    if (templateType === 'verification') {
+      textarea.value = "Reminder: Please complete your skill verification tests before the VNIT Nagpur campus placement drive closes.";
+    } else if (templateType === 'evidence') {
+      textarea.value = "Reminder: Please upload your project repositories/files evidence on Verdict to authenticate your registered skill claims.";
+    }
+  }
+
+  sendStudentReminder() {
+    const textarea = document.getElementById('manage-student-nudge-message');
+    const msg = textarea ? textarea.value.trim() : '';
+    if (!msg) {
+      alert("Please enter a reminder message or click a template chip above.");
+      return;
+    }
+
+    const student = this.mockStudents.find(s => s.id === this.selectedStudentForManageId);
+    const name = student ? student.name : 'Student';
+    
+    alert(`📢 PROTOTYPE NOTIFICATION:\n\nReminder nudge sent successfully to ${name}!\nMessage: "${msg}"`);
+    if (textarea) textarea.value = '';
+  }
+
+  saveStudentManage() {
+    const student = this.mockStudents.find(s => s.id === this.selectedStudentForManageId);
+    if (!student) return;
+
+    const name = document.getElementById('manage-student-name').value.trim();
+    const id = document.getElementById('manage-student-id').value.trim();
+    const branch = document.getElementById('manage-student-branch').value;
+    const cgpa = parseFloat(document.getElementById('manage-student-cgpa').value) || 0.0;
+
+    if (!name || !id) {
+      alert("Please fill in Name and Enrollment ID.");
+      return;
+    }
+
+    // Save basic details
+    student.name = name;
+    student.id = id;
+    student.branch = branch;
+    student.cgpa = cgpa;
+
+    // Save flagged statuses per skill
+    const checkboxes = document.querySelectorAll('.flag-skill-checkbox');
+    checkboxes.forEach(chk => {
+      const skillKey = chk.getAttribute('data-skill-key');
+      if (student.skills[skillKey]) {
+        student.skills[skillKey].flagged = chk.checked;
+      }
     });
+
+    this.saveToLocalStorage();
+    this.renderCollegeRoster();
+    this.renderCandidateTable();
+
+    alert("Student record saved successfully!");
+    this.closeStudentManageModal();
   }
 
   toggleCollegeAuthForm(mode) {
@@ -3196,15 +3431,44 @@ def calculate_total_deflection(members):
   }
 
   signupStudent() {
-    const name = document.getElementById('signup-student-name').value.trim();
-    const id = document.getElementById('signup-student-id').value.trim();
-    const email = document.getElementById('signup-student-email').value.trim();
-    const branch = document.getElementById('signup-student-branch').value;
-    const cgpa = parseFloat(document.getElementById('signup-student-cgpa').value) || 8.0;
-    const college = document.getElementById('signup-student-college').value;
+    const nameInput = document.getElementById('signup-student-name');
+    const idInput = document.getElementById('signup-student-id');
+    const emailInput = document.getElementById('signup-student-email');
+    const branchSelect = document.getElementById('signup-student-branch');
+    const cgpaInput = document.getElementById('signup-student-cgpa');
+    const collegeInput = document.getElementById('signup-student-college');
 
-    if (!name || !id || !email) {
-      alert("Please fill in all fields (Name, ID, Email).");
+    if (!nameInput || !idInput || !emailInput) {
+      alert("Registration fields could not be found.");
+      return;
+    }
+
+    const name = nameInput.value.trim();
+    const id = idInput.value.trim();
+    const email = emailInput.value.trim();
+    const branch = branchSelect ? branchSelect.value : 'CSE';
+    const cgpaVal = cgpaInput ? parseFloat(cgpaInput.value) : 8.00;
+    const college = collegeInput ? collegeInput.value : 'VNIT Nagpur';
+
+    // Validation
+    if (!name) {
+      alert("Please enter your Full Name.");
+      return;
+    }
+    if (!id) {
+      alert("Please enter your Student ID.");
+      return;
+    }
+    if (!email) {
+      alert("Please enter your Email Address.");
+      return;
+    }
+    if (!email.includes('@')) {
+      alert("Please enter a valid Email Address.");
+      return;
+    }
+    if (isNaN(cgpaVal) || cgpaVal < 0 || cgpaVal > 10) {
+      alert("Please enter a valid CGPA between 0.0 and 10.0.");
       return;
     }
 
@@ -3219,9 +3483,13 @@ def calculate_total_deflection(members):
       id: id,
       college: college,
       branch: branch,
-      cgpa: cgpa,
+      cgpa: cgpaVal,
       email: email,
-      skills: {}
+      skills: {},
+      resumeFileName: `${name.replace(/\s+/g, '_')}_Resume.pdf`,
+      cgpaFileName: `${name.replace(/\s+/g, '_')}_Transcript.pdf`,
+      cgpaVerified: true,
+      resumeVerified: true
     };
 
     if (!this.devBypass) {
@@ -3231,17 +3499,24 @@ def calculate_total_deflection(members):
       localStorage.removeItem('currentCollegeCode');
     }
 
+    // Add to student database
     this.mockStudents.push(newStudent);
     this.saveToLocalStorage();
 
+    // Log in
     this.currentStudent = newStudent;
     localStorage.setItem('currentStudentId', newStudent.id);
 
-    // Reset inputs
-    document.getElementById('signup-student-name').value = '';
-    document.getElementById('signup-student-id').value = '';
-    document.getElementById('signup-student-email').value = '';
+    // Refresh dropdowns so the new student is listed
+    this.populateLoginDropdown();
 
+    // Reset inputs
+    nameInput.value = '';
+    idInput.value = '';
+    emailInput.value = '';
+
+    // Switch view to student and load dashboard
+    this.showView('student');
     this.initStudentPortal();
   }
 
@@ -3333,4 +3608,4 @@ def calculate_total_deflection(members):
 }
 
 // Global initialization
-window.app = new AmbitionBridgeApp();
+window.app = new VerdictApp();

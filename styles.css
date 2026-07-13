@@ -129,8 +129,8 @@ h1, h2, h3, h4, h5, h6 {
 .logo-icon {
   width: 32px;
   height: 32px;
-  background: var(--accent-gradient);
-  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -350,6 +350,18 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 50%;
   background: var(--accent-blue);
   box-shadow: 0 0 8px var(--accent-blue);
+  animation: pulse-dot 2s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0% {
+    opacity: 0.4;
+    box-shadow: 0 0 4px var(--accent-blue);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 12px var(--accent-blue);
+  }
 }
 
 .hero-title {

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AmbitionBridge | Skill Authentication Platform</title>
+  <title>Verdict | Skill Authentication Platform</title>
   <meta name="description"
     content="A verified, evidence-backed skill scoring layer for campus placements, helping recruiters distinguish genuine skill claims from AI-polished resumes.">
   <link rel="stylesheet" href="styles.css">
@@ -16,8 +16,8 @@
   <header class="header">
     <div class="container nav-wrapper">
       <div class="logo-container">
-        <div class="logo-icon">A</div>
-        <div class="logo-text">Ambition<span class="gradient-text">Bridge</span></div>
+        <div class="logo-icon">V</div>
+        <div class="logo-text">Verdict</div>
       </div>
 
       <ul class="nav-menu">
@@ -35,7 +35,7 @@
           <button class="role-btn" id="role-btn-recruiter" onclick="app.showView('recruiter')">Recruiter</button>
           <button class="role-btn" id="role-btn-college" onclick="app.showView('college')">College</button>
         </div>
-        <button class="btn btn-primary" onclick="app.openAuthModal()">Sign Up / Login</button>
+        <button class="btn btn-primary" id="header-auth-btn" onclick="app.openAuthModal()">Sign Up / Login</button>
       </div>
     </div>
   </header>
@@ -47,19 +47,26 @@
       <div class="hero-background-glow"></div>
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-tag" data-ab-alt="Your Shield Against Resume Noise"
-            onclick="this.innerHTML = this.innerHTML.includes('Solving') ? '<span class=\'hero-tag-dot\'></span>Your Shield Against Resume Noise' : '<span class=\'hero-tag-dot\'></span>Solving the AI Resume Trust Gap'"
-            style="cursor: pointer; user-select: none;">
+          <div class="hero-tag" style="user-select: none;">
             <span class="hero-tag-dot"></span>
-            Solving the AI Resume Trust Gap
+            Skill Claims, Verified.
           </div>
           <h1 class="hero-title">Where Real Talent <br>Meets <span class="gradient-text">Verified Opportunity</span>
           </h1>
           <p class="hero-subtitle">
-            Every resume lists the same skills — Python, ML, Data Science. AmbitionBridge verifies which claims are
-            real, so recruiters see genuine capability instead of noise, and colleges back their placement outcomes with
-            evidence.
+            Anyone can write 'Python' on a resume. Verdict authenticates it — evidence, tested, verified. Real skill, proven, not just claimed.
           </p>
+
+          <!-- 4-Step Mini-Strip -->
+          <div class="hero-mini-strip" style="font-size: 13px; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px; margin-bottom: 28px; text-transform: uppercase;">
+            <span style="color: rgba(148, 163, 184, 0.45); font-weight: 500;">Authenticate</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: #6b7280; flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span style="color: rgba(148, 163, 184, 0.7); font-weight: 600;">Validate</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: #6b7280; flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span style="color: rgba(148, 163, 184, 0.95); font-weight: 700;">Verify</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: #6b7280; flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span style="color: var(--accent-blue); font-weight: 800;">Verdict</span>
+          </div>
           <div class="hero-actions">
             <button class="btn btn-primary" onclick="app.openAuthModal('student')">Get Verified (Student)</button>
             <button class="btn btn-secondary" onclick="app.openAuthModal('recruiter')">Access Placements
@@ -149,7 +156,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">One Verified Mechanism. Three Experiences.</h2>
-          <p class="section-desc">Select your role below to see how AmbitionBridge transforms campus hiring and cuts
+          <p class="section-desc">Select your role below to see how Verdict transforms campus hiring and cuts
             through resume inflation.</p>
         </div>
 
@@ -213,7 +220,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">The Two-Stage Verification Pipeline</h2>
-          <p class="section-desc">How AmbitionBridge scores skills with evidence and process validation.</p>
+          <p class="section-desc">How Verdict scores skills with evidence and process validation.</p>
         </div>
 
         <div class="timeline">
@@ -577,21 +584,6 @@
             <span class="badge badge-blue">Skill: <span id="test-skill-name">Python</span></span>
           </div>
 
-          <div class="test-stage-indicator">
-            <div class="test-step active" id="test-step-1">
-              <div class="test-step-dot">1</div>
-              <span style="font-size: 11px; font-weight: 600;">Plan Approach</span>
-            </div>
-            <div class="test-step" id="test-step-2">
-              <div class="test-step-dot">2</div>
-              <span style="font-size: 11px; font-weight: 600;">Implementation Checkpoints</span>
-            </div>
-            <div class="test-step" id="test-step-3">
-              <div class="test-step-dot">3</div>
-              <span style="font-size: 11px; font-weight: 600;">Critical Justification</span>
-            </div>
-          </div>
-
           <!-- Redirect Gate Screen -->
           <div id="test-redirect-gate-view" class="test-stage-box" style="display: block;">
             <h3
@@ -601,7 +593,7 @@
               Redirecting to Secure Proctoring Platform
             </h3>
             <p style="color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 20px;">
-              You are being redirected to the AmbitionBridge Secure Sandbox Environment (LeetCode-Style integration).
+              You are being redirected to the Verdict Secure Sandbox Environment (LeetCode-Style integration).
               Please complete system hardware calibration checks below to proceed.
             </p>
 
@@ -663,8 +655,8 @@
             </div>
           </div>
 
-          <!-- Stage 1 View: Planning -->
-          <div id="test-stage-1-view" class="test-stage-box" style="display: none;">
+          <!-- Single-Step Test View -->
+          <div id="test-single-stage-view" class="test-stage-box" style="display: none;">
             <!-- Proctoring status bar -->
             <div
               style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
@@ -680,74 +672,15 @@
               </div>
             </div>
 
-            <h4 style="margin-bottom: 12px;">Step 1: Architect and Plan your solution</h4>
-            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-              You are tasked with building a high-throughput file ingestion script in Python that parses raw JSON
-              files, validates schemas, and saves them to parquet. Before coding, explain your strategy for handling
-              memory constraints if files exceed RAM capacity.
+            <h4 style="margin-bottom: 12px;">Calibrated Skill Question</h4>
+            <p id="test-single-question-prompt" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px; line-height: 1.5;">
+              <!-- Dynamically populated question prompt -->
             </p>
             <div class="form-group">
-              <textarea class="form-control" rows="5" id="test-planning-input" onpaste="app.handleTestPaste(event)"
-                placeholder="Type your architectural plan (e.g. chunked streaming, generators, parallel pipelines...)"></textarea>
+              <textarea class="form-control" rows="6" id="test-single-answer-input" onpaste="app.handleTestPaste(event)"
+                placeholder="Provide a detailed technical description of your solution strategy..."></textarea>
             </div>
-            <button class="btn btn-primary" onclick="app.submitTestStage1()">Confirm Plan & Proceed</button>
-          </div>
-
-          <!-- Stage 2 View: Coding Checkpoints -->
-          <div id="test-stage-2-view" class="test-stage-box" style="display: none;">
-            <!-- Proctoring status bar -->
-            <div
-              style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span
-                  style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
-                <span
-                  style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; text-transform: uppercase;">📹
-                  Camera & Mic Proctoring Active</span>
-              </div>
-              <div style="font-size: 10px; color: var(--text-muted);">
-                🔒 Browser Locked | 🛡️ Keystroke Plagiarism Scan ON
-              </div>
-            </div>
-
-            <h4 id="test-2-title" style="margin-bottom: 12px;">Step 2: Choose the optimal design checkpoint block</h4>
-            <p id="test-2-description" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-              <!-- Dynamically populated -->
-            </p>
-
-            <div class="form-group" id="test-2-options-container">
-              <!-- Dynamically populated options -->
-            </div>
-            <button class="btn btn-primary" onclick="app.submitTestStage2()">Validate Checkpoint & Proceed</button>
-          </div>
-
-          <!-- Stage 3 View: Justification -->
-          <div id="test-stage-3-view" class="test-stage-box" style="display: none;">
-            <!-- Proctoring status bar -->
-            <div
-              style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span
-                  style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></span>
-                <span
-                  style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; text-transform: uppercase;">📹
-                  Camera & Mic Proctoring Active</span>
-              </div>
-              <div style="font-size: 10px; color: var(--text-muted);">
-                🔒 Browser Locked | 🛡️ Keystroke Plagiarism Scan ON
-              </div>
-            </div>
-
-            <h4 style="margin-bottom: 12px;">Step 3: Justify your optimization choice</h4>
-            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
-              Why did you select the generator-based iteration method over loading lines into a collection and
-              returning it?
-            </p>
-            <div class="form-group">
-              <textarea class="form-control" rows="4" id="test-justification-input" onpaste="app.handleTestPaste(event)"
-                placeholder="Provide a logical justification of performance trade-offs..."></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="app.submitTestStage3()">Finalize Test and Score</button>
+            <button class="btn btn-primary" onclick="app.submitSingleStepTest()">Submit & Get Score</button>
           </div>
         </div>
 
@@ -1178,6 +1111,38 @@
           <h3>Verify Batch Roster</h3>
           <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Review and authenticate
             credentials. Dynamic sync status is enabled with university database rosters.</p>
+          
+          <!-- Roster Controls Styled consistently with Recruiter View -->
+          <div class="card" style="margin-bottom: 24px; padding: 20px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 12px; flex: 1; max-width: 680px; flex-wrap: wrap; align-items: center;">
+                <input type="text" class="form-control" id="college-search-input"
+                  placeholder="Search student name or skill..." oninput="app.filterCollegeRoster()"
+                  style="flex: 1; min-width: 160px;">
+                <select class="form-control" id="college-filter-branch" style="max-width: 110px;"
+                  onchange="app.filterCollegeRoster()">
+                  <option value="ALL">All Branches</option>
+                  <option value="CSE">CSE</option>
+                  <option value="Civil">Civil</option>
+                </select>
+                <select class="form-control" id="college-sort-select" style="max-width: 180px;"
+                  onchange="app.filterCollegeRoster()">
+                  <option value="CGPA_DESC">Sort: CGPA (High to Low)</option>
+                  <option value="CGPA_ASC">Sort: CGPA (Low to High)</option>
+                  <option value="COMBINED_DESC">Sort: Combined Score</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 8px; margin-left: 4px;">
+                  <span style="font-size: 11px; color: var(--text-secondary); white-space: nowrap;">Split by
+                    Skills:</span>
+                  <label class="slider-switch-label" style="transform: scale(0.8); margin-bottom: 0;">
+                    <input type="checkbox" id="college-split-skills-toggle" onchange="app.filterCollegeRoster()">
+                    <span class="slider-switch"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="table-container">
             <table class="data-table">
               <thead>
@@ -1323,11 +1288,83 @@
     </div>
   </div>
 
+  <!-- ================= COLLEGE STUDENT MANAGE MODAL ================= -->
+  <div class="modal-overlay" id="college-student-manage-modal">
+    <div class="modal-card" style="max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+      <button class="modal-close" onclick="app.closeStudentManageModal()">&times;</button>
+      <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; flex-shrink: 0;">
+        <h3 style="font-size: 18px;">Manage Student: <span id="manage-modal-title" style="color: var(--accent-cyan);">Aman Sharma</span></h3>
+        <p style="color: var(--text-secondary); font-size: 12px;">Edit academic details, review skill claims, or send proctor reminders.</p>
+      </div>
+
+      <!-- Scrollable content -->
+      <div style="flex: 1; overflow-y: auto; padding-right: 8px;">
+        <!-- Academic Details Form -->
+        <h4 style="font-size: 13px; text-transform: uppercase; color: var(--accent-cyan); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+          👤 Student Academic Record
+        </h4>
+        <div class="card" style="padding: 16px; margin-bottom: 16px;">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" style="font-size: 11px;">Full Name</label>
+            <input type="text" class="form-control" id="manage-student-name" style="font-size: 13px;">
+          </div>
+          <div class="grid grid-3" style="gap: 12px;">
+            <div class="form-group">
+              <label class="form-label" style="font-size: 11px;">Enrollment ID</label>
+              <input type="text" class="form-control" id="manage-student-id" style="font-size: 13px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size: 11px;">Branch</label>
+              <select class="form-control" id="manage-student-branch" style="font-size: 13px;">
+                <option value="CSE">CSE</option>
+                <option value="Civil">Civil</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size: 11px;">CGPA</label>
+              <input type="number" step="0.01" min="0" max="10" class="form-control" id="manage-student-cgpa" style="font-size: 13px;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill Claims Status list & Flag overrides -->
+        <h4 style="font-size: 13px; text-transform: uppercase; color: var(--accent-green); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+          🛡️ Verified Skill Claims
+        </h4>
+        <div class="card" style="padding: 16px; margin-bottom: 16px;">
+          <div id="manage-student-skills-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Dynamically populated per-skill rows -->
+          </div>
+        </div>
+
+        <!-- Send Message / Reminder -->
+        <h4 style="font-size: 13px; text-transform: uppercase; color: var(--accent-amber); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+          💬 Send Reminder / Nudge
+        </h4>
+        <div class="card" style="padding: 16px; margin-bottom: 12px;">
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="app.applyNudgeTemplate('verification')">Template: Complete Verification</button>
+            <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="app.applyNudgeTemplate('evidence')">Template: Upload Evidence</button>
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <textarea class="form-control" rows="3" id="manage-student-nudge-message" placeholder="Type nudge message to send to student..." style="font-size: 13px;"></textarea>
+          </div>
+          <button class="btn btn-primary" style="padding: 6px 16px; font-size: 12px;" onclick="app.sendStudentReminder()">Send Reminder</button>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; display: flex; gap: 12px; justify-content: flex-end; flex-shrink: 0;">
+        <button class="btn btn-outline" style="padding: 8px 16px; font-size: 13px;" onclick="app.closeStudentManageModal()">Cancel & Close</button>
+        <button class="btn btn-primary" style="padding: 8px 24px; font-size: 13px;" onclick="app.saveStudentManage()">Save Academic Record</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= AUTH MODAL ================= -->
   <div class="modal-overlay" id="auth-modal">
     <div class="modal-card">
       <button class="modal-close" onclick="app.closeAuthModal()">&times;</button>
-      <h3 class="modal-title">Welcome to AmbitionBridge</h3>
+      <h3 class="modal-title">Welcome to Verdict</h3>
       <p class="modal-desc">Create your account or login to access the skill authentication pipeline.</p>
 
       <div class="auth-roles-grid">
@@ -1365,8 +1402,8 @@
     <div class="container footer-grid">
       <div class="footer-logo-column">
         <div class="logo-container">
-          <div class="logo-icon">A</div>
-          <div class="logo-text">Ambition<span class="gradient-text">Bridge</span></div>
+          <div class="logo-icon">V</div>
+          <div class="logo-text">Ver<span class="gradient-text">dict</span></div>
         </div>
         <p>Providing colleges and recruiters with an authenticated technical capability score to eliminate resume
           inflation.</p>
@@ -1405,7 +1442,7 @@
 
     <div class="container footer-bottom">
       <div class="footer-copyright">
-        &copy; 2026 AmbitionBridge Tech. VNIT Nagpur Campus Pilot. All rights reserved.
+        &copy; 2026 Verdict Tech. VNIT Nagpur Campus Pilot. All rights reserved.
       </div>
 
       <div class="footer-socials">
