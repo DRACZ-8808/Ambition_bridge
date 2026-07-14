@@ -45,7 +45,7 @@ class VerdictApp {
       // Create diagnostic log container conditionally
       const urlParams = new URLSearchParams(window.location.search);
       const isDebug = urlParams.get('debug') === 'true' || urlParams.get('test_recruiter_pay') === 'true' || urlParams.get('test_student_plans') === 'true' || urlParams.get('test_college_pay') === 'true' || urlParams.get('test_college_view_fixed') === 'true' || urlParams.get('test_recruiter_view_fixed') === 'true' || urlParams.get('test_recruiter_relogin') === 'true' || urlParams.get('test_college_view_upgrade') === 'true';
-      
+
       let diag = null;
       if (isDebug) {
         diag = document.createElement('div');
@@ -66,7 +66,7 @@ class VerdictApp {
         document.body.appendChild(diag);
       }
 
-      window.diagLog = function(msg) {
+      window.diagLog = function (msg) {
         if (diag) {
           const p = document.createElement('div');
           p.innerText = `${new Date().toLocaleTimeString()}: ${msg}`;
@@ -91,7 +91,7 @@ class VerdictApp {
         if (baseRecruiter) {
           this.currentRecruiter = Object.assign({}, baseRecruiter);
           this.currentRecruiter.selectedOffice = localStorage.getItem('currentRecruiterOffice') || 'Corporate Office';
-          
+
           const unlockedKey = 'recruiter_unlocked_colleges_' + savedRecruiterId;
           const savedUnlocked = localStorage.getItem(unlockedKey);
           if (savedUnlocked) {
@@ -128,6 +128,14 @@ class VerdictApp {
 
       console.log("Verdict App Initialized!");
 
+      // 1-second delay trigger for onboarding modal
+      setTimeout(() => {
+        const onboardingOverlay = document.getElementById('onboarding-overlay');
+        if (onboardingOverlay) {
+          onboardingOverlay.classList.add('active');
+        }
+      }, 1000);
+
       // Test automation hook
       const urlParamsTest = new URLSearchParams(window.location.search);
       if (urlParamsTest.get('test_recruiter_pay') === 'true') {
@@ -138,11 +146,11 @@ class VerdictApp {
           localStorage.setItem('currentRecruiterId', this.currentRecruiter.id);
           this.selectedRecruiterCollegeName = null;
           this.initRecruiterPortal();
-          
+
           // 2. Select VNIT Nagpur
           setTimeout(() => {
             this.selectRecruiterCollege('VNIT Nagpur');
-            
+
             // 3. Fill checkout and confirm
             setTimeout(() => {
               const cardNum = document.getElementById('checkout-card-num');
@@ -151,10 +159,10 @@ class VerdictApp {
               if (cardNum) cardNum.value = '4111222233334444';
               if (expiry) expiry.value = '12/28';
               if (cvv) cvv.value = '123';
-              
+
               // Override window.alert
-              window.alert = function(msg) { console.log('ALERT BYPASSED:', msg); };
-              
+              window.alert = function (msg) { console.log('ALERT BYPASSED:', msg); };
+
               this.confirmMockPayment();
             }, 500);
           }, 500);
@@ -186,7 +194,7 @@ class VerdictApp {
           localStorage.setItem('currentStudentId', this.currentStudent.id);
           window.diagLog("Calling showView('student')");
           this.showView('student');
-          
+
           setTimeout(() => {
             window.diagLog("Calling showStudentTab('plans')");
             this.showStudentTab('plans');
@@ -203,12 +211,12 @@ class VerdictApp {
           localStorage.setItem('currentCollegeCode', this.currentCollege.code);
           window.diagLog(`Logging in college: ${this.currentCollege ? this.currentCollege.name : 'NONE'}`);
           this.initCollegePortal();
-          
+
           // 2. Select Growth Tier
           setTimeout(() => {
             window.diagLog("Selecting Growth Tier");
             this.purchaseCollegeSponsoredTier('Growth Tier', '₹XX,XXX/season (TBD)');
-            
+
             // 3. Confirm checkout
             setTimeout(() => {
               const cardNum = document.getElementById('checkout-card-num');
@@ -217,10 +225,10 @@ class VerdictApp {
               if (cardNum) cardNum.value = '4111222233334444';
               if (expiry) expiry.value = '12/28';
               if (cvv) cvv.value = '123';
-              
+
               // Override window.alert
-              window.alert = function(msg) { console.log('ALERT BYPASSED:', msg); };
-              
+              window.alert = function (msg) { console.log('ALERT BYPASSED:', msg); };
+
               this.confirmMockPayment();
             }, 500);
           }, 500);
@@ -262,20 +270,20 @@ class VerdictApp {
 
       if (urlParamsTest.get('test_recruiter_relogin') === 'true') {
         window.diagLog("Recruiter relogin test hook started");
-        
+
         // 1. Log in recruiter
         this.showView('recruiter');
         this.currentRecruiter = this.mockRecruiters[0];
         localStorage.setItem('currentRecruiterId', this.currentRecruiter.id);
         this.selectedRecruiterCollegeName = null;
         this.initRecruiterPortal();
-        
+
         // 2. Perform checkout callback logic directly
         if (!this.currentRecruiter.unlockedColleges) {
           this.currentRecruiter.unlockedColleges = {};
         }
         this.currentRecruiter.unlockedColleges['VNIT Nagpur'] = true;
-        
+
         // Persist to database array & localStorage
         const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
         if (idx >= 0) {
@@ -283,10 +291,10 @@ class VerdictApp {
           localStorage.setItem('mockRecruiters', JSON.stringify(this.mockRecruiters));
           window.diagLog(`Saved updated mockRecruiters database`);
         }
-        
+
         // 3. Log out recruiter
         this.logoutRecruiter();
-        
+
         // 4. Log back in recruiter via loginRecruiter()
         const select = document.getElementById('login-recruiter-select');
         if (select) {
@@ -2570,7 +2578,7 @@ class VerdictApp {
               const title = skill.unlocked ? 'Unlocked' : (skill.consent ? 'Locked (Click to unlock)' : 'Private (No consent)');
               return `<span class="badge badge-blue" style="cursor: pointer; margin-right: 6px; margin-bottom: 4px; display: inline-block;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKey}')" title="${title}">${skillKey.toUpperCase()} (${skill.combinedScore.toFixed(1)})</span>`;
             }).join('');
-            
+
             actionBtn = `<button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="app.openScorecardDetailModal('${student.id}', '${skillKeys[0]}')">View Detail</button>`;
           } else {
             skillBadgesHtml = `<span class="badge badge-muted">Not Verified</span>`;
@@ -2720,7 +2728,7 @@ class VerdictApp {
     document.getElementById('detail-modal-combined').innerText = `${skill.combinedScore} / 10`;
     document.getElementById('detail-modal-evidence').innerText = isSkipped ? 'Skipped' : skill.evidenceScore.toFixed(1);
     document.getElementById('detail-modal-test').innerText = skill.testScore.toFixed(1);
-    
+
     const repoNameEl = document.getElementById('detail-modal-repo-name');
     if (repoNameEl) repoNameEl.innerText = skill.repoUrl;
 
@@ -2846,7 +2854,7 @@ class VerdictApp {
         if (skill.testLogs) {
           const skillObj = this.allAvailableSkills.find(s => s.key === skillKey);
           const isCse = skillObj ? skillObj.domain === 'cse' : true;
-          
+
           let questionText = "";
           let aiAnalysisText = "";
 
@@ -2966,6 +2974,13 @@ class VerdictApp {
     document.getElementById('auth-modal').classList.remove('active');
   }
 
+  closeOnboardingModal() {
+    const onboardingOverlay = document.getElementById('onboarding-overlay');
+    if (onboardingOverlay) {
+      onboardingOverlay.classList.remove('active');
+    }
+  }
+
   selectAuthRole(role) {
     this.closeAuthModal();
     if (role === 'student') {
@@ -3044,7 +3059,7 @@ class VerdictApp {
               this.currentRecruiter.unlockedColleges = {};
             }
             this.currentRecruiter.unlockedColleges[collegeName] = true;
-            
+
             // Persist changes
             const idx = this.mockRecruiters.findIndex(r => r.id === this.currentRecruiter.id);
             window.diagLog(`Recruiter database index: ${idx}`);
@@ -3056,7 +3071,7 @@ class VerdictApp {
 
             // Also persist via dedicated key
             localStorage.setItem('recruiter_unlocked_colleges_' + this.currentRecruiter.id, JSON.stringify(this.currentRecruiter.unlockedColleges));
-            
+
             this.selectedRecruiterCollegeName = collegeName;
             window.diagLog(`Callback: set selectedRecruiterCollegeName to ${collegeName}`);
             this.initRecruiterPortal();
@@ -3170,7 +3185,7 @@ class VerdictApp {
       } else {
         this.currentRecruiter.selectedOffice = recruiter.selectedOffice || 'Corporate Office';
       }
-      
+
       const unlockedKey = 'recruiter_unlocked_colleges_' + recruiter.id;
       const savedUnlocked = localStorage.getItem(unlockedKey);
       if (savedUnlocked) {
@@ -3405,7 +3420,7 @@ class VerdictApp {
       // Render split rows
       rowsData.forEach(row => {
         const tr = document.createElement('tr');
-        
+
         let statusBadge = '';
         if (!row.skill) {
           statusBadge = '<span class="badge badge-muted">Not Verified</span>';
@@ -3463,7 +3478,7 @@ class VerdictApp {
         // Render fused rows
         filteredStudents.forEach(student => {
           const skillKeys = Object.keys(student.skills || {});
-          
+
           // Build small tags for verified skills
           const skillBadgesHtml = skillKeys.length > 0 ? skillKeys.map(k => {
             const skill = student.skills[k];
@@ -3573,7 +3588,7 @@ class VerdictApp {
     // Render split rows
     rowsData.forEach(row => {
       const tr = document.createElement('tr');
-      
+
       let statusBadge = '';
       if (!row.skill) {
         statusBadge = '<span class="badge badge-muted">Not Verified</span>';
@@ -3638,7 +3653,7 @@ class VerdictApp {
           const sk = student.skills[k];
           const isVerified = sk.verified && sk.testLogs;
           const isSkipped = sk.repoUrl === 'SKIPPED' || sk.evidenceStatus === 'SKIPPED';
-          
+
           let statusText = "Pending";
           let statusClass = "badge-blue";
           if (isVerified) {
@@ -3648,7 +3663,7 @@ class VerdictApp {
             statusText = "Evidence Skipped";
             statusClass = "badge-muted";
           }
-          
+
           if (sk.flagged) {
             statusText += " (Flagged)";
             statusClass = "badge-red";
@@ -3664,7 +3679,7 @@ class VerdictApp {
           rowEl.style.background = 'rgba(255,255,255,0.02)';
           rowEl.style.borderRadius = '6px';
           rowEl.style.border = '1px solid var(--border-color)';
-          
+
           rowEl.innerHTML = `
             <div style="display: flex; align-items: center; gap: 8px;">
               <strong style="font-size: 13px;">${k.toUpperCase()}</strong>
@@ -3711,7 +3726,7 @@ class VerdictApp {
 
     const student = this.mockStudents.find(s => s.id === this.selectedStudentForManageId);
     const name = student ? student.name : 'Student';
-    
+
     alert(`📢 PROTOTYPE NOTIFICATION:\n\nReminder nudge sent successfully to ${name}!\nMessage: "${msg}"`);
     if (textarea) textarea.value = '';
   }
@@ -4137,7 +4152,7 @@ class VerdictApp {
 
     document.getElementById('checkout-plan-name').innerText = planName;
     document.getElementById('checkout-plan-price').innerText = price;
-    
+
     // Clear mock inputs
     document.getElementById('checkout-card-num').value = '';
     document.getElementById('checkout-card-expiry').value = '';
@@ -4170,7 +4185,7 @@ class VerdictApp {
 
     alert("Payment Successful — Access Granted!");
     window.diagLog("confirmMockPayment successful, closing modal");
-    
+
     // Preserve the callback reference before closeCheckoutModal resets it
     const cb = this.checkoutCallback;
     this.closeCheckoutModal();
@@ -4205,7 +4220,7 @@ class VerdictApp {
         }
         this.saveToLocalStorage();
         this.renderStudentPlans();
-        
+
         // Refresh skill details if open
         if (this.activeDetailSkillKey) {
           this.openSkillDetail(this.activeDetailSkillKey);
@@ -4291,7 +4306,7 @@ class VerdictApp {
       const isThisActive = isActive && (activeTier === tier.key);
       const isHigher = isActive && (tier.index > activeIndex);
       const isLowerOrSameOther = isActive && (tier.index < activeIndex) && (activeTier !== tier.key);
-      
+
       let cardStyle = 'padding: 16px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative; transition: all 0.2s ease;';
       if (tier.highlight && !isLowerOrSameOther) {
         cardStyle = 'padding: 16px; border: 2px solid var(--accent-cyan); background: var(--bg-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative; transition: all 0.2s ease;';
