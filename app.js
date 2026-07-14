@@ -4373,7 +4373,7 @@ class VerdictApp {
           <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0;">Sponsor technical verification testing fees for your batch to eliminate the financial barrier for students.</p>
         </div>
         
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+        <div class="plans-grid" style="gap: 16px;">
           ${tiersHtml}
         </div>
       </div>
@@ -4478,7 +4478,7 @@ class VerdictApp {
     }
 
     container.innerHTML = `
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+      <div class="plans-grid">
         <!-- Single College Drive Access -->
         <div class="card" style="${singleStyle}">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">

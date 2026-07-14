@@ -271,6 +271,12 @@ h1, h2, h3, h4, h5, h6 {
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
 @media (max-width: 1024px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1667,6 +1673,22 @@ input:checked + .slider-switch:before {
 
 /* ================= PHONE RESPONSIVENESS OVERRIDES ================= */
 @media (max-width: 768px) {
+  /* Layout constraints and scroll behavior */
+  .container {
+    padding: 0 16px !important;
+  }
+  .card {
+    padding: 18px !important;
+  }
+  .plans-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .sidebar,
+  .db-content {
+    min-width: 0 !important;
+  }
+
   /* Header & Navigation */
   .logo-text {
     font-size: 16px !important;
@@ -1681,8 +1703,8 @@ input:checked + .slider-switch:before {
     gap: 2px !important;
   }
   .role-btn {
-    padding: 4px 6px !important;
-    font-size: 9px !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
   }
   .nav-actions {
     gap: 4px !important;
@@ -1691,8 +1713,9 @@ input:checked + .slider-switch:before {
     display: none !important;
   }
   .nav-wrapper {
-    flex-wrap: nowrap;
-    gap: 8px;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 12px !important;
   }
 
   /* Hero Section */
